@@ -11,3 +11,6 @@
 - numpy: does lots of sums very fast, because we pretend to live the future 1000 times.
 - pandas: puts numbers into neat tables, so we can see what happens each year.
 - matplotlib: draws the pictures, because charts are easier to understand than numbers.
+
+## simulator/__init__.py
+- (whole file): a name tag on the folder, so Python knows our money maths lives here and can find it.
