@@ -144,3 +144,11 @@
 
 ## db/seed.sql
 - (whole file): puts six ready-made funds into the list, two of each kind, so people have something to pick on day one. Running it again adds nothing twice.
+
+## config.py
+- (top of file): opens the hidden .env file next to it and reads our settings, so secrets stay out of the code.
+- _required: gets a setting we cannot live without, and shouts a clear message if it is missing, so we find the problem straight away.
+- _flag: turns the word "true" into a yes and anything else into a no, so on/off switches are easy to read.
+- DATABASE_URL: the address of our database, so the app knows where to save things.
+- SECRET_KEY: a secret word that locks the login cookie, so nobody can fake being logged in.
+- ENABLE_NAV: an on/off switch for live fund prices, off unless the teachers allow the internet lookup.
