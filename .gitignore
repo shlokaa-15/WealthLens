@@ -2,3 +2,7 @@
 reports/
 __pycache__/
 venv/
+
+ARCHITECTURE.md
+CLAUDE.md
+Reasons.txt
