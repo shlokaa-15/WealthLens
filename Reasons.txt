@@ -202,9 +202,15 @@
 - test_lines_come_back_oldest_first: checks diary lines come back in the order they were written.
 - test_newlines_in_message_stay_on_one_line: checks one event always stays on one line.
 - test_empty_log_file_gives_empty_list: checks an empty diary gives an empty list.
+- test_append_keeps_lines_already_in_the_file: checks adding a diary line never wipes the old ones.
+- test_last_line_without_newline_is_read: checks the last diary line is read even with no line break after it.
+- TestAuditLog.write_log: writes a diary by hand, so a test can start from known words.
 - TestUsernames: checks the name rule.
 - test_unsafe_usernames_are_rejected: checks sneaky or wrong names are refused everywhere and nothing gets written.
 - test_edge_usernames_are_accepted: checks names at the edge of the rule, like 3 or 30 letters, still work.
+- TestTxtFilesAreExportsOnly: checks the paper files are only copies and diaries, never the real record.
+- test_storage_does_not_use_the_database: checks the file helper never talks to the database, so files can never rebuild saved plans.
+- test_only_storage_opens_files: checks no other part of the app opens files, so nothing secretly reads them back.
 
 ## tests/db_helpers.py
 - (top of file): points the app at a separate practice database called wealthlens_test, so tests can never spoil the real one.
