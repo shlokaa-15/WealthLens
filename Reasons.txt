@@ -155,3 +155,7 @@
 
 ## .env.example
 - (whole file): a blank form showing which settings the app needs, so each person can copy it to .env and fill in their own secrets.
+
+## db/connection.py
+- get_connection: opens a fresh line to the database, using the address from our settings, so we can ask it things.
+- transaction: wraps a job so it is all-or-nothing. If every step works it saves, if anything breaks it undoes the lot, and it always hangs up the line after, so half-saved plans and left-open lines never happen.
