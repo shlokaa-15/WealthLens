@@ -1,7 +1,7 @@
 """Every SQL query in WealthLens. Values always go in as %s parameters.
 
-Rows come back as dicts. Percentages are stored as 12.50; the caller
-divides by 100 before giving them to the engine.
+Rows come back as dicts. Numbers come back as Decimal, which the engine
+refuses: use to_fraction() for percentages and float() for money.
 A ValueError means the user asked for something not allowed (for example
 a taken username), so the route can show its message.
 """
@@ -9,6 +9,13 @@ a taken username), so the route can show its message.
 import psycopg2
 
 from db.connection import transaction
+
+
+# ---------- conversion ----------
+
+def to_fraction(percentage):
+    """Turn a stored percentage such as Decimal("12.50") into the engine's 0.125."""
+    return float(percentage) / 100
 
 
 # ---------- users ----------
@@ -134,6 +141,9 @@ def save_portfolio_with_run(user_id, portfolio, allocations, seed, num_paths, re
         if error.diag.constraint_name == "portfolios_user_id_name_key":
             raise ValueError("You already have a portfolio with that name.")
         raise ValueError("Each fund can be picked only once.")
+    except psycopg2.IntegrityError:
+        # Any other broken rule: a value out of range (CHECK) or an unknown fund (foreign key).
+        raise ValueError("A value is out of range or a fund does not exist.")
 
 
 def add_run(user_id, portfolio_id, seed, num_paths, result):
