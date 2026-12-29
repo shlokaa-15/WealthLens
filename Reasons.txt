@@ -159,3 +159,15 @@
 ## db/connection.py
 - get_connection: opens a fresh line to the database, using the address from our settings, so we can ask it things.
 - transaction: wraps a job so it is all-or-nothing. If every step works it saves, if anything breaks it undoes the lot, and it always hangs up the line after, so half-saved plans and left-open lines never happen.
+
+## db/repository.py
+- create_user: writes down a new person, and says "taken" if the name or email is already used, so two people never share one.
+- get_user_by_username: finds a person by their name, with their scrambled password, so we can check it when they log in.
+- get_user_by_id: finds a person by their number, without the password, so the app knows who is logged in.
+- list_schemes: gives the whole list of funds in a tidy order, so people can pick from it.
+- update_scheme_nav: writes down a fund's latest price and its date, so we can still show it if the internet is down.
+- _insert_run: writes down one set of pretend-future answers. It is a small helper the two saving jobs share, so we write it once.
+- save_portfolio_with_run: saves a plan, its funds and its first answers all together. If the funds do not add up to 100 or anything goes wrong, it saves nothing at all, so we never get half a plan.
+- add_run: saves new answers for a plan, but only if the plan belongs to you, so nobody can touch other people's plans.
+- list_portfolios: shows only your own plans, newest first, each with its latest answers, for the dashboard.
+- get_portfolio: fetches one of your plans with all its funds, and gives nothing if the plan is not yours.
