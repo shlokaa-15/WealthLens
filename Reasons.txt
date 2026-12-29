@@ -14,3 +14,8 @@
 
 ## simulator/__init__.py
 - (whole file): a name tag on the folder, so Python knows our money maths lives here and can find it.
+
+## simulator/exceptions.py
+- NegativeInvestmentError: shouts "you cannot save less than nothing!", so we never do sums with silly money.
+- InvalidHorizonError: shouts "that is too short or too long!", so we only plan for 5 to 25 years.
+- AllocationMismatchError: shouts "the slices do not make one whole pie!", so all the money goes somewhere.
