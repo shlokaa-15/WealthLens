@@ -17,8 +17,9 @@
 
 ## simulator/exceptions.py
 - NegativeInvestmentError: shouts "you cannot save less than nothing!", so we never do sums with silly money.
-- InvalidHorizonError: shouts "that is too short or too long!", so we only plan for 5 to 25 years.
-- AllocationMismatchError: shouts "the slices do not make one whole pie!", so all the money goes somewhere.
+- InvalidHorizonError: shouts "that is too short, too long or not whole years!", so we only plan for 5 to 25 years.
+- AllocationMismatchError: shouts "a slice is missing or the slices do not make one whole pie!", so all the money goes somewhere.
+- InvalidInputError: shouts "that number is not allowed!" for everything else, so no silly number sneaks in.
 
 ## simulator/engine.py
 - InvestmentScheme: the plain idea of a fund, so every kind of fund has the same parts.
