@@ -174,3 +174,12 @@
 
 ## core/__init__.py
 - (whole file): a name tag on the folder, so Python knows our report files and other helpers live here and can find them.
+
+## core/storage.py
+- REPORTS_DIR and LOG_NAME: say where the paper files go, a "reports" folder with one drawer for each person, so files never get mixed up.
+- USERNAME_PATTERN: the same name rule as the database, so a sneaky name like "../" cannot open someone else's drawer.
+- _user_folder: checks the name is safe and gives that person's drawer, so files only go where they should.
+- _safe_title: turns any title into plain letters, numbers and _, so a strange title cannot break the file name.
+- save_report: writes a report into a brand new file and gives back its name. If the name is used, it adds _2, so old reports are never written over.
+- append_log: adds one line with the time to the end of a person's diary, so we can see what they did and when.
+- read_log: reads the diary back as a list of lines. It jumps to the end first to see if the diary is empty, so an empty or missing diary just gives an empty list.
