@@ -67,3 +67,32 @@
 - TestAdd: checks pouring two plans together.
 - test_merge_weights_by_sip_and_combines_shared_funds: checks the bigger plan counts more and the same fund is not listed twice.
 - test_different_settings_cannot_merge: checks plans with different rules cannot be mixed.
+
+## simulator/ds.py
+- UndoStack: a pile of old plans, so we can go back when we change our mind.
+- UndoStack.__init__: starts with an empty pile.
+- UndoStack.push: puts a plan on top of the pile, so we remember it.
+- UndoStack.pop: takes the top plan off, because the newest change is undone first. An empty pile gives nothing.
+- merge_sort: cuts the list into tiny bits and joins them back in order, so we can line plans up from best to worst quickly.
+- _merge: joins two tidy lines into one by always picking the right one from the front, because merge_sort needs it.
+- binary_search: keeps cutting a tidy line in half to find the first number big enough, so we find it without checking every one.
+
+## tests/test_ds.py
+- get_score: reads the number from a pair, so the sort knows what to compare.
+- TestUndoStack: checks the pile.
+- test_last_in_is_first_out: checks the newest plan comes off first.
+- test_pop_empty_gives_none: checks an empty pile gives nothing and does not break.
+- TestMergeSort: checks the sorting.
+- TestMergeSort.setUp: makes a small muddled list with a tie, so every test starts the same.
+- test_ascending_keeps_tie_order: checks small to big, and that equal ones do not swap places.
+- test_descending_keeps_tie_order: checks big to small, and that equal ones do not swap places.
+- test_empty_and_single_item: checks tiny lists work too.
+- test_input_is_not_changed: checks the list we gave is left alone.
+- TestBinarySearch: checks the finding.
+- TestBinarySearch.setUp: makes a small tidy list with repeats, so every test starts the same.
+- test_exact_match: checks we find a number that is there.
+- test_between_two_values: checks we get the next bigger number when ours is missing.
+- test_duplicates_give_first_index: checks we get the first one when there are twins.
+- test_target_below_all_values: checks a tiny number gives the very first place.
+- test_not_found: checks we say -1 when nothing is big enough.
+- test_matches_a_simple_loop: checks the fast way and the slow way agree.
