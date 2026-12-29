@@ -205,3 +205,15 @@
 - TestUsernames: checks the name rule.
 - test_unsafe_usernames_are_rejected: checks sneaky or wrong names are refused everywhere and nothing gets written.
 - test_edge_usernames_are_accepted: checks names at the edge of the rule, like 3 or 30 letters, still work.
+
+## tests/db_helpers.py
+- (top of file): points the app at a separate practice database called wealthlens_test, so tests can never spoil the real one.
+- _read: opens a .sql file and gives back its words, so we can run our real schema and seed files.
+- _admin_execute: runs a "make or delete a whole database" order, which has to be done outside the normal all-or-nothing box.
+- create_test_database: builds a fresh practice database with our real tables and funds. It first checks it is really aimed at the practice one, and if Postgres is not running it skips the tests instead of failing.
+- drop_test_database: throws the practice database away when the tests are done, so nothing is left behind.
+- reset_tables: empties every table and puts the six funds back, so each test starts from the same clean page.
+- run_sql: runs one order on the practice database, keeps it if it works and undoes it if not, and always hangs up after.
+- count_rows: counts how many rows a table has, so tests can check that something was or was not saved.
+- sample_result: makes pretend engine answers, so tests do not need to run the slow maths.
+- sample_portfolio: makes a normal, allowed plan, so each test can change just the one thing it is checking.
