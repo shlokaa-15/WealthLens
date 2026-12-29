@@ -1,0 +1,5 @@
+## .gitignore
+- .env: hides our secret passwords, so nobody else can see them.
+- reports/: hides people's saved reports, because they are private.
+- __pycache__/: skips the scrap notes Python makes for itself, because it can make them again.
+- venv/: skips the big box of borrowed tools, because everyone can get their own.
