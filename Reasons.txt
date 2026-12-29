@@ -266,3 +266,30 @@
 - test_every_call_closes_its_connection: watches every line we open and checks each one is hung up, even after errors.
 - recording_connect: opens a real line but writes it on a list first, so the test can check it later.
 - test_python_error_rolls_back: checks a normal Python mistake also undoes the database work.
+
+## tests/test_rules.py
+- (top of file): lists the files this branch owns and a pattern that spots SQL commands, so the checks below know what to look at.
+- python_files: finds every Python file in the project, skipping borrowed and scrap folders, so we can check them all.
+- parse: reads a Python file and turns it into a tree of parts, so we can look inside code without running it.
+- imported_modules: lists which tools a file borrows, so we can check it does not borrow forbidden ones.
+- read_text: opens a project file and gives back its words.
+- TestDatabaseRules: checks the database rules from our rule book.
+- test_no_orm_anywhere: checks nobody uses a big helper library like SQLAlchemy, because we write plain SQL.
+- test_only_db_folder_imports_psycopg2: checks only the db folder talks to the database.
+- test_sql_text_only_in_db_folder: checks no SQL commands hide outside the db folder.
+- test_execute_always_gets_fixed_sql_text: checks every database order is fixed text, never glued from pieces, so sneaky input cannot change it.
+- test_simulator_has_no_flask_or_database_imports: checks the maths part stays separate from the website and database.
+- TestReasonsFile: checks this Reasons file.
+- TestReasonsFile.setUp: reads Reasons.txt and splits it into one part for each file.
+- test_every_branch_file_has_a_heading: checks every file on this branch has its own heading here.
+- test_every_function_and_class_is_explained: checks every function and class has its own line here.
+- TestSecrets: checks secrets stay secret.
+- test_gitignore_hides_env_and_reports: checks git is told to ignore .env and reports.
+- test_no_env_or_reports_are_tracked_by_git: checks no .env file or report was ever handed to git.
+- test_env_example_has_only_placeholders: checks the example settings file has pretend values, never real passwords.
+- TestConfig: checks the settings file.
+- run_config: runs a copy of config.py in a fresh Python with a pretend .env, so each test sees a clean start.
+- test_reads_all_three_settings_from_env_file: checks all three settings are read from .env.
+- test_enable_nav_is_off_by_default: checks live fund prices stay off unless switched on.
+- test_missing_setting_stops_with_clear_message: checks a missing setting gives a clear message.
+- test_real_environment_wins_over_env_file: checks a setting given directly beats the .env file, which keeps tests away from the real database.
