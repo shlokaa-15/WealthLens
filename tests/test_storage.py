@@ -1,11 +1,13 @@
 """Tests for core/storage.py. Run: python -m unittest tests.test_storage"""
 
+import ast
 import os
 import shutil
 import tempfile
 import unittest
 
 from core import storage
+from tests.test_rules import imported_modules, parse, python_files
 
 
 class StorageTestCase(unittest.TestCase):
@@ -84,6 +86,40 @@ class TestAuditLog(StorageTestCase):
         os.makedirs(os.path.join(self.temp_dir, "alice"))
         open(os.path.join(self.temp_dir, "alice", storage.LOG_NAME), "w").close()
         self.assertEqual(storage.read_log("alice"), [])
+
+    def test_append_keeps_lines_already_in_the_file(self):
+        # "a" mode adds to the end; "w" mode would have wiped the old line.
+        self.write_log("alice", "old line\n")
+        storage.append_log("alice", "new line")
+        lines = storage.read_log("alice")
+        self.assertEqual(lines[0], "old line")
+        self.assertTrue(lines[1].endswith(" | new line"))
+
+    def test_last_line_without_newline_is_read(self):
+        self.write_log("alice", "first\nsecond")
+        self.assertEqual(storage.read_log("alice"), ["first", "second"])
+
+    def write_log(self, username, text):
+        """Write a log file by hand, so a test can start from known contents."""
+        os.makedirs(os.path.join(self.temp_dir, username), exist_ok=True)
+        with open(os.path.join(self.temp_dir, username, storage.LOG_NAME), "w", encoding="utf-8") as file:
+            file.write(text)
+
+
+class TestTxtFilesAreExportsOnly(unittest.TestCase):
+    """.txt files are exports and logs; the app never rebuilds its state from them."""
+
+    def test_storage_does_not_use_the_database(self):
+        self.assertFalse(imported_modules("core/storage.py") & {"db", "psycopg2", "config"})
+
+    def test_only_storage_opens_files(self):
+        for path in python_files():
+            if path == "core/storage.py":
+                continue
+            for node in ast.walk(parse(path)):
+                if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
+                    with self.subTest(path=path, line=node.lineno):
+                        self.assertNotEqual(node.func.id, "open")
 
 
 class TestUsernames(StorageTestCase):
