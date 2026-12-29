@@ -49,7 +49,7 @@ wealthlens/
     api.py                # simulate, save, list, compare, merge, undo, export
   templates/  base.html, auth.html, dashboard.html
   static/     style.css, app.js
-  tests/      test_engine.py, test_ds.py, test_storage.py
+  tests/      test_engine.py, test_ds.py, test_storage.py, test_db.py, test_rules.py, db_helpers.py
 ```
 
 ## 3. Database (3NF)
@@ -60,9 +60,9 @@ wealthlens/
 | schemes | id, name, category, min_return, max_return, volatility, expense_ratio, amfi_code, last_nav, last_nav_date | UNIQUE name; CHECK category IN (Equity, Hybrid, Debt); CHECK min_return <= max_return; amfi/nav columns nullable |
 | portfolios | id, user_id, name, monthly_sip, step_up_pct, horizon_years, target_goal, inflation_pct, created_at | FK users CASCADE; UNIQUE(user_id, name); CHECK sip 500-200000, step_up 0-25, horizon 5-25, goal 100000-50000000, inflation 3-12 |
 | portfolio_allocations | portfolio_id, scheme_id, percentage | PK (portfolio_id, scheme_id); FK portfolios CASCADE, schemes RESTRICT; CHECK > 0 and <= 100 |
-| simulation_runs | id, portfolio_id, seed, num_paths, total_invested, nominal_median, real_median, p10_corpus, p90_corpus, success_rate, goal_month, run_at | FK portfolios CASCADE; success_rate 0-100; goal_month nullable |
+| simulation_runs | id, portfolio_id, seed, num_paths, total_invested, nominal_median, real_median, p10_corpus, p90_corpus, success_rate, goal_month, run_at | FK portfolios CASCADE; num_paths >= 1; success_rate 0-100; goal_month nullable |
 
-- Money and percentages use NUMERIC. Percentages are stored as 12.50, the engine uses 0.125. The Flask/database layer must convert with `float(value) / 100` before calling the engine.
+- Money and percentages use NUMERIC. Percentages are stored as 12.50, the engine uses 0.125. The Flask/database layer must convert with `to_fraction(value)` (`float(value) / 100`, in `db/repository.py`) before calling the engine. Money values come back as Decimal too and need `float(value)`.
 - "Allocations total 100" spans rows, so the app checks it inside the save transaction, not a CHECK.
 - Saved portfolios are not edited; a change saves a new one, so old runs stay valid.
 - Run results are a historical snapshot (with seed and path count), not a cached column that must stay in sync.
@@ -97,6 +97,7 @@ yearly_dataframe(result) -> DataFrame
 summary_stats(result) -> dict   # mean, std_dev, worst, best
 to_csv(df) -> str
 render_dashboard(result, allocations) -> base64 str
+to_fraction(percentage) -> float   # Decimal("12.50") -> 0.125
 save_report(username, title, text) -> filename
 append_log(username, message); read_log(username) -> list of str
 ```
@@ -115,7 +116,7 @@ UndoStack is kept in server memory, one per logged-in user. It resets on restart
 | Branch | Owns | Merge order |
 |---|---|---|
 | feat/oop-sim-engine | simulator/, tests/test_engine.py, tests/test_ds.py | 1 |
-| feat/db-and-files | db/, core/storage.py, config.py, tests/test_storage.py | 2 |
+| feat/db-and-files | db/, core/storage.py, config.py, .env.example, tests/test_storage.py, tests/test_db.py, tests/test_rules.py, tests/db_helpers.py | 2 |
 | feat/flask-ui | app.py, routes/, templates/, static/, core/nav_api.py, README.md | 3 |
 
 `requirements.txt`: each branch adds only its own lines. The UI branch starts after 1 and 2 are merged.
