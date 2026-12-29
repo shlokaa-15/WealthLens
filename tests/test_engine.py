@@ -1,10 +1,13 @@
-"""Tests for simulator/engine.py and analytics.py. Run: python -m unittest tests.test_engine"""
+"""Tests for engine.py, analytics.py and charts.py. Run: python -m unittest tests.test_engine"""
 
+import base64
 import unittest
 
+import matplotlib.pyplot as plt
 import numpy as np
 
 from simulator.analytics import summary_stats, to_csv, yearly_dataframe
+from simulator.charts import render_dashboard
 from simulator.engine import (
     DebtFund,
     EquityFund,
@@ -193,6 +196,25 @@ class TestAnalytics(unittest.TestCase):
         self.assertEqual(
             lines[0], "year,invested,nominal_median,real_median,p10,p90,gain")
         self.assertEqual(len(lines), 11)  # Header plus 10 years.
+
+
+class TestCharts(unittest.TestCase):
+    def test_output_is_a_png(self):
+        portfolio = make_portfolio()
+        text = render_dashboard(portfolio.run_simulation(), portfolio.allocations)
+        self.assertIsInstance(text, str)
+        # Every PNG file starts with these 8 bytes.
+        self.assertTrue(base64.b64decode(text).startswith(b"\x89PNG\r\n\x1a\n"))
+
+    def test_figure_is_closed(self):
+        portfolio = make_portfolio()
+        render_dashboard(portfolio.run_simulation(), portfolio.allocations)
+        self.assertEqual(plt.get_fignums(), [])
+
+    def test_figure_is_closed_after_an_error(self):
+        with self.assertRaises(KeyError):
+            render_dashboard({}, [])
+        self.assertEqual(plt.get_fignums(), [])
 
 
 if __name__ == "__main__":

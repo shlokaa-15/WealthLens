@@ -71,6 +71,10 @@
 - test_yearly_table: checks there is one row for each year and the extra money is worked out right.
 - test_stats_with_no_volatility: checks that with no bumps, the average, worst and best endings are all the same.
 - test_csv_text: checks the table turns into neat lines with the right titles on top.
+- TestCharts: checks the picture maker.
+- test_output_is_a_png: checks we really get a picture back.
+- test_figure_is_closed: checks the drawing paper is put away afterwards.
+- test_figure_is_closed_after_an_error: checks the paper is put away even when the drawing goes wrong.
 
 ## simulator/ds.py
 - UndoStack: a pile of old plans, so we can go back when we change our mind.
@@ -105,3 +109,12 @@
 - yearly_dataframe: puts the results in a neat table with one row for each year, so we can see the money grow and how much is extra.
 - summary_stats: looks at all the pretend endings and finds the average, the worst, the best and how spread out they are, so we know how bumpy it could be.
 - to_csv: turns the table into simple text, so people can open it in Excel.
+
+## simulator/charts.py
+- _in_lakh: makes giant numbers smaller by counting in lakhs, so they are easy to read.
+- _style: gives every chart a title, names on its sides and the same tidy look, so they all match.
+- _draw_growth: draws how the money may grow next to the money put in, so we can see the extra.
+- _draw_inflation: draws the money and what it can really buy, because things cost more every year.
+- _draw_final_corpus: piles up all the pretend endings, so we see which ones happen a lot and which are rare.
+- _draw_allocation: draws one bar for each fund, so we see where the money goes.
+- render_dashboard: puts the four charts on one page and turns it into text, so a web page can show it. Then it puts the paper away, so the computer does not fill up.
