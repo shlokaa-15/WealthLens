@@ -217,3 +217,52 @@
 - count_rows: counts how many rows a table has, so tests can check that something was or was not saved.
 - sample_result: makes pretend engine answers, so tests do not need to run the slow maths.
 - sample_portfolio: makes a normal, allowed plan, so each test can change just the one thing it is checking.
+
+## tests/test_db.py
+- setUpModule: builds the practice database once before these tests, or skips them if Postgres is off.
+- tearDownModule: throws the practice database away after these tests.
+- DbTestCase: a shared helper for the database tests below.
+- DbTestCase.setUp: empties the tables and adds one person, alice, so every test starts the same.
+- DbTestCase.insert_user: adds a person straight into the table, so we can test the table's own rules.
+- DbTestCase.insert_scheme: adds a fund with good values, changing only what the test asks.
+- DbTestCase.insert_portfolio: adds a plan with good values, changing only what the test asks.
+- DbTestCase.insert_allocation: adds one fund share to a plan.
+- DbTestCase.insert_run: adds one set of answers, with a chosen time if we want one.
+- TestSchemaShape: checks the tables are built right.
+- test_tables_and_view_exist: checks all five tables and the summary view are there.
+- test_money_and_percentages_are_numeric: checks money and percents use exact numbers, not rough ones.
+- TestCheckConstraints: checks the "no silly numbers" rules.
+- test_values_outside_limits_are_rejected: checks a number just past each limit is refused.
+- test_values_on_limits_are_accepted: checks a number right on each limit is still allowed.
+- TestUniqueAndForeignKeys: checks the "no twins" and "linked rows" rules.
+- test_duplicates_are_rejected: checks the same name, email, fund name or plan name cannot be used twice.
+- test_two_users_may_use_the_same_portfolio_name: checks two different people can both call a plan "Plan A".
+- test_deleting_a_user_deletes_their_data: checks that removing a person also removes all their plans and answers.
+- test_a_scheme_in_use_cannot_be_deleted: checks a fund someone uses cannot be thrown away, but an unused one can.
+- TestSummaryView: checks the dashboard list.
+- test_shows_the_newest_run: checks each plan shows its newest answers.
+- test_same_time_goes_to_the_later_run: checks that if two answers have the same time, the last one saved wins.
+- test_portfolio_without_a_run_is_still_listed: checks a plan does not vanish just because it has no answers.
+- TestPercentConversion: checks turning 12.50 into 0.125.
+- test_12_50_is_stored_as_written_and_converts_to_0_125: checks the database keeps 12.50 exactly and to_fraction makes it 0.125.
+- test_engine_needs_converted_values: checks the maths refuses raw database numbers but works after converting them.
+- TestSavePortfolio: checks saving a whole plan.
+- TestSavePortfolio.save: saves a plan for alice with good values, changing only what the test asks.
+- TestSavePortfolio.assert_nothing_saved: checks the three plan tables are all still empty.
+- test_good_save_writes_all_three_tables: checks a good plan lands in all three tables.
+- test_thirds_add_up_to_exactly_100: checks 33.33 + 33.33 + 33.34 counts as exactly 100.
+- test_rule_breaks_save_nothing_and_give_value_error: checks every kind of bad plan gives a friendly error and leaves nothing half-saved.
+- test_duplicate_name_has_its_own_message: checks reusing a plan name gives a clear message.
+- TestOwnership: checks people only touch their own plans.
+- TestOwnership.setUp: adds bob and saves one plan for alice.
+- test_other_users_cannot_see_the_portfolio: checks bob cannot list or open alice's plan.
+- test_other_users_cannot_add_runs: checks bob cannot add answers to alice's plan.
+- test_owner_can_read_and_add_runs: checks alice can open her plan and add answers.
+- TestUsersAndSchemes: checks people and funds.
+- test_create_user_rejects_taken_name: checks a used name gives a friendly error.
+- test_password_hash_only_comes_back_for_login: checks the scrambled password is only given out for logging in.
+- test_update_scheme_nav: checks a fund's latest price and date are saved.
+- TestConnections: checks the database line is handled safely.
+- test_every_call_closes_its_connection: watches every line we open and checks each one is hung up, even after errors.
+- recording_connect: opens a real line but writes it on a list first, so the test can check it later.
+- test_python_error_rolls_back: checks a normal Python mistake also undoes the database work.
