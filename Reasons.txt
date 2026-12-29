@@ -19,3 +19,51 @@
 - NegativeInvestmentError: shouts "you cannot save less than nothing!", so we never do sums with silly money.
 - InvalidHorizonError: shouts "that is too short or too long!", so we only plan for 5 to 25 years.
 - AllocationMismatchError: shouts "the slices do not make one whole pie!", so all the money goes somewhere.
+
+## simulator/engine.py
+- InvestmentScheme: the plain idea of a fund, so every kind of fund has the same parts.
+- InvestmentScheme.__init__: writes down the fund's name and numbers, so we remember them.
+- InvestmentScheme.expected_return: says "every fund must tell us how much it may grow", so no fund forgets.
+- InvestmentScheme.net_return: takes away the fund's fee, because the fund keeps a little for its work.
+- EquityFund: the fast, bumpy fund, because some money can be brave.
+- EquityFund.expected_return: guesses growth in the middle between low and high.
+- HybridFund: the half-brave, half-careful fund, for people who like a mix.
+- HybridFund.expected_return: guesses growth a little below the middle.
+- DebtFund: the slow, calm fund, because some money should stay safer.
+- DebtFund.expected_return: guesses growth near the low end, because calm funds grow slowly.
+- Portfolio: one savings plan that shares money between funds, so we can see how it may grow.
+- Portfolio.__init__: checks the numbers make sense and keeps them, so we never do sums with silly ones.
+- Portfolio.annual_return: mixes the funds' growth by slice size, so big slices count more.
+- Portfolio.annual_volatility: mixes the funds' bumpiness by slice size, so we know how wild the ride is.
+- Portfolio.monthly_sips: lists the money put in each month, a bit more every year.
+- Portfolio.fixed_projection: grows the money with no surprises, so we have one smooth line.
+- Portfolio.find_goal_month: walks along the smooth line until the piggy bank is big enough, so we know when we get there.
+- Portfolio.run_simulation: pretends to live the future 1000 times, so we see good, bad and middle endings.
+- Portfolio.__add__: pours two plans into one, so we can see them together.
+
+## tests/test_engine.py
+- make_portfolio: makes a ready-made good plan, so each test changes only one thing.
+- TestFunds: checks the funds.
+- test_base_class_cannot_be_created: checks nobody can buy a fund that is only an idea.
+- test_expected_return_of_each_fund: checks each fund guesses its own growth correctly.
+- test_net_return_subtracts_fee: checks the fee is taken away.
+- TestValidation: checks bad plans are stopped.
+- test_bad_sip: checks we say no to saving nothing or less than nothing.
+- test_bad_horizon: checks we say no to 4 and 26 years.
+- test_edge_horizons_are_allowed: checks we say yes to exactly 5 and 25 years.
+- test_bad_allocations: checks we say no when the slices do not make one whole pie.
+- TestMaths: checks the sums.
+- test_weighted_averages: checks big slices count more.
+- test_sip_steps_up_after_12_months: checks the savings grow on every birthday, not before.
+- test_fixed_projection_by_hand: checks the computer matches sums we did ourselves.
+- TestSimulation: checks the pretend futures.
+- test_result_keys_and_shapes: checks every answer we promised is in the box.
+- test_seed_controls_the_result: checks the same lucky number gives the same futures.
+- test_no_volatility_matches_fixed_projection: checks that with no bumps, every future is the smooth line.
+- test_summary_numbers: checks the final answers are right and in order.
+- TestGoal: checks reaching the goal.
+- test_easy_goal: checks an easy goal is always reached, in the right month.
+- test_impossible_goal: checks a giant goal is never reached.
+- TestAdd: checks pouring two plans together.
+- test_merge_weights_by_sip_and_combines_shared_funds: checks the bigger plan counts more and the same fund is not listed twice.
+- test_different_settings_cannot_merge: checks plans with different rules cannot be mixed.
