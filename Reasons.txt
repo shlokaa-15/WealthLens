@@ -22,8 +22,10 @@
 - InvalidInputError: shouts "that number is not allowed!" for everything else, so no silly number sneaks in.
 
 ## simulator/engine.py
+- _is_number: checks something is really a number and not a word, because we cannot do sums with words.
+- _check_range: checks a number is not too small or too big, so every plan follows the same rules.
 - InvestmentScheme: the plain idea of a fund, so every kind of fund has the same parts.
-- InvestmentScheme.__init__: writes down the fund's name and numbers, so we remember them.
+- InvestmentScheme.__init__: checks low growth is not bigger than high growth, then writes down the fund's name and numbers, so we remember them.
 - InvestmentScheme.expected_return: says "every fund must tell us how much it may grow", so no fund forgets.
 - InvestmentScheme.net_return: takes away the fund's fee, because the fund keeps a little for its work.
 - EquityFund: the fast, bumpy fund, because some money can be brave.
@@ -50,9 +52,16 @@
 - test_net_return_subtracts_fee: checks the fee is taken away.
 - TestValidation: checks bad plans are stopped.
 - test_bad_sip: checks we say no to saving nothing or less than nothing.
-- test_bad_horizon: checks we say no to 4 and 26 years.
+- test_sip_outside_limits_or_not_a_number: checks we say no to savings that are too small, too big or not a number.
+- test_bad_step_up: checks we say no when the yearly extra is below zero or too big.
+- test_bad_goal: checks we say no to goals that are too small, too big or not a number.
+- test_bad_inflation: checks we say no when prices rise by a silly amount.
+- test_edge_limits_are_allowed: checks we say yes to the very smallest and very biggest numbers allowed.
+- test_bad_num_paths: checks we must pretend at least one future.
+- test_fund_min_return_above_max: checks low growth cannot be bigger than high growth.
+- test_bad_horizon: checks we say no to 4 years, 26 years and half years.
 - test_edge_horizons_are_allowed: checks we say yes to exactly 5 and 25 years.
-- test_bad_allocations: checks we say no when the slices do not make one whole pie.
+- test_bad_allocations: checks we say no when a slice is less than nothing or the slices do not make one whole pie.
 - TestMaths: checks the sums.
 - test_weighted_averages: checks big slices count more.
 - test_sip_steps_up_after_12_months: checks the savings grow on every birthday, not before.
@@ -64,7 +73,7 @@
 - test_summary_numbers: checks the final answers are right and in order.
 - TestGoal: checks reaching the goal.
 - test_easy_goal: checks an easy goal is always reached, in the right month.
-- test_impossible_goal: checks a giant goal is never reached.
+- test_hard_goal: checks the biggest goal allowed is not reached with small savings.
 - TestAdd: checks pouring two plans together.
 - test_merge_weights_by_sip_and_combines_shared_funds: checks the bigger plan counts more and the same fund is not listed twice.
 - test_different_settings_cannot_merge: checks plans with different rules cannot be mixed.

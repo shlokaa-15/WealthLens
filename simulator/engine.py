@@ -1,6 +1,8 @@
 """Simulation engine: funds, portfolios and the Monte Carlo run.
 
-All rates are fractions, so 12.5% is written as 0.125.
+All rates are fractions, so 12.5% is written as 0.125. The database and the
+web forms use 12.50, so the Flask/database layer must convert each percentage
+with float(value) / 100 before calling the engine.
 """
 
 from abc import ABC, abstractmethod
@@ -11,17 +13,36 @@ from simulator.ds import binary_search
 from simulator.exceptions import (
     AllocationMismatchError,
     InvalidHorizonError,
+    InvalidInputError,
     NegativeInvestmentError,
 )
 
-MIN_HORIZON_YEARS = 5
-MAX_HORIZON_YEARS = 25
+# Limits from ARCHITECTURE.md section 3, with percentages written as fractions.
+MIN_SIP, MAX_SIP = 500, 200000
+MIN_STEP_UP, MAX_STEP_UP = 0, 0.25
+MIN_HORIZON_YEARS, MAX_HORIZON_YEARS = 5, 25
+MIN_GOAL, MAX_GOAL = 100000, 50000000
+MIN_INFLATION, MAX_INFLATION = 0.03, 0.12
+
+
+def _is_number(value):
+    """Return True for an int or float, so text such as "10000" is refused."""
+    return isinstance(value, (int, float))
+
+
+def _check_range(name, value, low, high):
+    """Raise InvalidInputError unless value is a number from low to high."""
+    # nan fails every comparison, so "not low <= value" also catches nan.
+    if not _is_number(value) or not low <= value <= high:
+        raise InvalidInputError(f"{name} must be a number from {low} to {high}.")
 
 
 class InvestmentScheme(ABC):
     """A mutual fund. Each fund type decides its own expected return."""
 
     def __init__(self, name, min_return, max_return, volatility, expense_ratio):
+        if not min_return <= max_return:
+            raise InvalidInputError("Minimum return cannot be above maximum return.")
         self.name = name
         self.min_return = min_return
         self.max_return = max_return
@@ -60,10 +81,21 @@ class Portfolio:
 
     def __init__(self, monthly_sip, step_up, horizon_years, target_goal,
                  inflation, allocations):
-        if monthly_sip <= 0:
+        if _is_number(monthly_sip) and monthly_sip <= 0:
             raise NegativeInvestmentError("Monthly SIP must be more than zero.")
-        if not MIN_HORIZON_YEARS <= horizon_years <= MAX_HORIZON_YEARS:
-            raise InvalidHorizonError("Horizon must be between 5 and 25 years.")
+        _check_range("Monthly SIP", monthly_sip, MIN_SIP, MAX_SIP)
+        _check_range("Step-up", step_up, MIN_STEP_UP, MAX_STEP_UP)
+        _check_range("Target goal", target_goal, MIN_GOAL, MAX_GOAL)
+        _check_range("Inflation", inflation, MIN_INFLATION, MAX_INFLATION)
+
+        if (not isinstance(horizon_years, int)
+                or not MIN_HORIZON_YEARS <= horizon_years <= MAX_HORIZON_YEARS):
+            raise InvalidHorizonError("Horizon must be a whole number from 5 to 25.")
+
+        # Shares above 0 that add up to 1 can never be more than 1 each.
+        for _, fraction in allocations:
+            if not _is_number(fraction) or not fraction > 0:
+                raise AllocationMismatchError("Each allocation must be above 0%.")
         # Decimals are not exact (0.1 + 0.2 != 0.3), so allow a tiny gap.
         total = sum(fraction for _, fraction in allocations)
         if abs(total - 1) > 1e-6:
@@ -112,6 +144,8 @@ class Portfolio:
 
     def run_simulation(self, num_paths=1000, seed=42):
         """Run the Monte Carlo simulation and return a dict of results."""
+        if num_paths < 1:
+            raise InvalidInputError("Number of paths must be at least 1.")
         sips = self.monthly_sips()
         months = len(sips)
         mu = self.annual_return() / 12

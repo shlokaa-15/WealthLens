@@ -18,8 +18,12 @@ from simulator.engine import (
 from simulator.exceptions import (
     AllocationMismatchError,
     InvalidHorizonError,
+    InvalidInputError,
     NegativeInvestmentError,
 )
+
+NAN = float("nan")  # "Not a number"
+INF = float("inf")
 
 
 def make_portfolio(**changes):
@@ -61,8 +65,45 @@ class TestValidation(unittest.TestCase):
             with self.assertRaises(NegativeInvestmentError):
                 make_portfolio(monthly_sip=sip)
 
+    def test_sip_outside_limits_or_not_a_number(self):
+        for sip in (499, 200001, NAN, INF, "10000"):
+            with self.subTest(sip=sip), self.assertRaises(InvalidInputError):
+                make_portfolio(monthly_sip=sip)
+
+    def test_bad_step_up(self):
+        # 10 is what we get if someone forgets to divide 10% by 100.
+        for step_up in (-0.5, 0.26, 10, NAN):
+            with self.subTest(step_up=step_up), self.assertRaises(InvalidInputError):
+                make_portfolio(step_up=step_up)
+
+    def test_bad_goal(self):
+        for goal in (-1, 0, 99999, 50000001, NAN):
+            with self.subTest(goal=goal), self.assertRaises(InvalidInputError):
+                make_portfolio(target_goal=goal)
+
+    def test_bad_inflation(self):
+        for inflation in (-1, 0.02, 0.13, 6, NAN):
+            with self.subTest(inflation=inflation), self.assertRaises(InvalidInputError):
+                make_portfolio(inflation=inflation)
+
+    def test_edge_limits_are_allowed(self):
+        # Percentages are divided by 100 here, as the Flask/database layer must do.
+        make_portfolio(monthly_sip=500, step_up=0 / 100, target_goal=100000,
+                       inflation=3 / 100)
+        make_portfolio(monthly_sip=200000, step_up=25 / 100, target_goal=50000000,
+                       inflation=12 / 100)
+
+    def test_bad_num_paths(self):
+        for num_paths in (0, -1):
+            with self.subTest(num_paths=num_paths), self.assertRaises(InvalidInputError):
+                make_portfolio().run_simulation(num_paths=num_paths)
+
+    def test_fund_min_return_above_max(self):
+        with self.assertRaises(InvalidInputError):
+            EquityFund("Fund", 0.20, 0.10, 0.15, 0.01)
+
     def test_bad_horizon(self):
-        for years in (4, 26):
+        for years in (4, 26, 7.5, NAN):
             with self.assertRaises(InvalidHorizonError):
                 make_portfolio(horizon_years=years)
 
@@ -72,8 +113,10 @@ class TestValidation(unittest.TestCase):
 
     def test_bad_allocations(self):
         fund = EquityFund("Fund", 0.10, 0.20, 0.15, 0.01)
-        for allocations in ([], [(fund, 0.9)], [(fund, 1.1)]):
-            with self.assertRaises(AllocationMismatchError):
+        # The fourth one adds up to 100%, but a share can never be negative.
+        for allocations in ([], [(fund, 0.9)], [(fund, 1.1)],
+                            [(fund, 1.5), (fund, -0.5)], [(fund, NAN)]):
+            with self.subTest(allocations=allocations), self.assertRaises(AllocationMismatchError):
                 make_portfolio(allocations=allocations)
 
 
@@ -136,15 +179,17 @@ class TestSimulation(unittest.TestCase):
 
 class TestGoal(unittest.TestCase):
     def test_easy_goal(self):
-        # After month 2 a 1% monthly return gives 20301, so 20000 is met then.
+        # The smallest goal allowed. At 1% a month the balance is about 94,622
+        # after month 9 and 105,668 after month 10, so 100,000 is met in month 10.
         fund = EquityFund("Calm", 0.12, 0.12, 0.0, 0.0)
-        portfolio = make_portfolio(target_goal=20000, allocations=[(fund, 1.0)])
+        portfolio = make_portfolio(target_goal=100000, allocations=[(fund, 1.0)])
         result = portfolio.run_simulation()
         self.assertEqual(result["success_rate"], 100)
-        self.assertEqual(result["goal_month"], 2)
+        self.assertEqual(result["goal_month"], 10)
 
-    def test_impossible_goal(self):
-        result = make_portfolio(target_goal=10 ** 12).run_simulation()
+    def test_hard_goal(self):
+        # The largest goal allowed, 5 crore, is far too much for this SIP.
+        result = make_portfolio(target_goal=50000000).run_simulation()
         self.assertEqual(result["success_rate"], 0)
         self.assertIsNone(result["goal_month"])
 
