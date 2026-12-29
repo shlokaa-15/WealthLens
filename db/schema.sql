@@ -57,7 +57,7 @@ CREATE TABLE IF NOT EXISTS simulation_runs (
     id             SERIAL PRIMARY KEY,
     portfolio_id   INTEGER NOT NULL REFERENCES portfolios (id) ON DELETE CASCADE,
     seed           INTEGER NOT NULL,
-    num_paths      INTEGER NOT NULL,
+    num_paths      INTEGER NOT NULL CHECK (num_paths >= 1),
     total_invested NUMERIC(15, 2) NOT NULL,
     nominal_median NUMERIC(15, 2) NOT NULL,
     real_median    NUMERIC(15, 2) NOT NULL,

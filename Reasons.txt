@@ -139,7 +139,7 @@
 - schemes: keeps the list of funds people can pick, with how much they might grow, how bumpy they are and their fee.
 - portfolios: keeps each saved plan, with its monthly money, years and goal. The rules stop silly numbers getting in.
 - portfolio_allocations: says which funds each plan uses and how much of each, so one plan can mix many funds.
-- simulation_runs: keeps the answers from each pretend-future run, with the seed, so we can make the exact same run again.
+- simulation_runs: keeps the answers from each pretend-future run, with the seed, so we can make the exact same run again. A run must have at least one pretend future.
 - v_user_portfolio_summary: shows each plan next to its newest answers, so the dashboard can list them in one go.
 
 ## db/seed.sql
