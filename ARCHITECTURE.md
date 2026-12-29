@@ -93,6 +93,9 @@ Portfolio.run_simulation(num_paths=1000, seed=42) -> dict
 merge_sort(items, key, reverse=False) -> list
 binary_search(sorted_values, target) -> index of first value >= target, or -1
 UndoStack.push(state); UndoStack.pop() -> state or None
+yearly_dataframe(result) -> DataFrame
+summary_stats(result) -> dict   # mean, std_dev, worst, best
+to_csv(df) -> str
 render_dashboard(result, allocations) -> base64 str
 save_report(username, title, text) -> filename
 append_log(username, message); read_log(username) -> list of str
