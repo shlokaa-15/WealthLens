@@ -1,0 +1,130 @@
+## .gitignore
+- .env: hides our secret passwords, so nobody else can see them.
+- reports/: hides people's saved reports, because they are private.
+- __pycache__/: skips the scrap notes Python makes for itself, because it can make them again.
+- venv/: skips the big box of borrowed tools, because everyone can get their own.
+
+## .gitattributes
+- Reasons.txt merge=union: when two friends both add lines, Git keeps them all, so we do not have to fight over whose stay.
+
+## requirements.txt
+- numpy: does lots of sums very fast, because we pretend to live the future 1000 times.
+- pandas: puts numbers into neat tables, so we can see what happens each year.
+- matplotlib: draws the pictures, because charts are easier to understand than numbers.
+
+## simulator/__init__.py
+- (whole file): a name tag on the folder, so Python knows our money maths lives here and can find it.
+
+## simulator/exceptions.py
+- NegativeInvestmentError: shouts "you cannot save less than nothing!", so we never do sums with silly money.
+- InvalidHorizonError: shouts "that is too short, too long or not whole years!", so we only plan for 5 to 25 years.
+- AllocationMismatchError: shouts "a slice is missing or the slices do not make one whole pie!", so all the money goes somewhere.
+- InvalidInputError: shouts "that number is not allowed!" for everything else, so no silly number sneaks in.
+
+## simulator/engine.py
+- _is_number: checks something is really a number and not a word, because we cannot do sums with words.
+- _check_range: checks a number is not too small or too big, so every plan follows the same rules.
+- InvestmentScheme: the plain idea of a fund, so every kind of fund has the same parts.
+- InvestmentScheme.__init__: checks low growth is not bigger than high growth, then writes down the fund's name and numbers, so we remember them.
+- InvestmentScheme.expected_return: says "every fund must tell us how much it may grow", so no fund forgets.
+- InvestmentScheme.net_return: takes away the fund's fee, because the fund keeps a little for its work.
+- EquityFund: the fast, bumpy fund, because some money can be brave.
+- EquityFund.expected_return: guesses growth in the middle between low and high.
+- HybridFund: the half-brave, half-careful fund, for people who like a mix.
+- HybridFund.expected_return: guesses growth a little below the middle.
+- DebtFund: the slow, calm fund, because some money should stay safer.
+- DebtFund.expected_return: guesses growth near the low end, because calm funds grow slowly.
+- Portfolio: one savings plan that shares money between funds, so we can see how it may grow.
+- Portfolio.__init__: checks the numbers make sense and keeps them, so we never do sums with silly ones.
+- Portfolio.annual_return: mixes the funds' growth by slice size, so big slices count more.
+- Portfolio.annual_volatility: mixes the funds' bumpiness by slice size, so we know how wild the ride is.
+- Portfolio.monthly_sips: lists the money put in each month, a bit more every year.
+- Portfolio.fixed_projection: grows the money with no surprises, so we have one smooth line.
+- Portfolio.find_goal_month: jumps to the middle of the smooth line again and again to find when the piggy bank is first big enough, so we know when we get there.
+- Portfolio.run_simulation: pretends to live the future 1000 times, so we see good, bad and middle endings.
+- Portfolio.__add__: pours two plans into one, so we can see them together.
+
+## tests/test_engine.py
+- make_portfolio: makes a ready-made good plan, so each test changes only one thing.
+- TestFunds: checks the funds.
+- test_base_class_cannot_be_created: checks nobody can buy a fund that is only an idea.
+- test_expected_return_of_each_fund: checks each fund guesses its own growth correctly.
+- test_net_return_subtracts_fee: checks the fee is taken away.
+- TestValidation: checks bad plans are stopped.
+- test_bad_sip: checks we say no to saving nothing or less than nothing.
+- test_sip_outside_limits_or_not_a_number: checks we say no to savings that are too small, too big or not a number.
+- test_bad_step_up: checks we say no when the yearly extra is below zero or too big.
+- test_bad_goal: checks we say no to goals that are too small, too big or not a number.
+- test_bad_inflation: checks we say no when prices rise by a silly amount.
+- test_edge_limits_are_allowed: checks we say yes to the very smallest and very biggest numbers allowed.
+- test_bad_num_paths: checks we must pretend at least one future.
+- test_fund_min_return_above_max: checks low growth cannot be bigger than high growth.
+- test_bad_horizon: checks we say no to 4 years, 26 years and half years.
+- test_edge_horizons_are_allowed: checks we say yes to exactly 5 and 25 years.
+- test_bad_allocations: checks we say no when a slice is less than nothing or the slices do not make one whole pie.
+- TestMaths: checks the sums.
+- test_weighted_averages: checks big slices count more.
+- test_sip_steps_up_after_12_months: checks the savings grow on every birthday, not before.
+- test_fixed_projection_by_hand: checks the computer matches sums we did ourselves.
+- TestSimulation: checks the pretend futures.
+- test_result_keys_and_shapes: checks every answer we promised is in the box.
+- test_seed_controls_the_result: checks the same lucky number gives the same futures.
+- test_no_volatility_matches_fixed_projection: checks that with no bumps, every future is the smooth line.
+- test_summary_numbers: checks the final answers are right and in order.
+- TestGoal: checks reaching the goal.
+- test_easy_goal: checks an easy goal is always reached, in the right month.
+- test_hard_goal: checks the biggest goal allowed is not reached with small savings.
+- TestAdd: checks pouring two plans together.
+- test_merge_weights_by_sip_and_combines_shared_funds: checks the bigger plan counts more and the same fund is not listed twice.
+- test_different_settings_cannot_merge: checks plans with different rules cannot be mixed.
+- TestAnalytics: checks the yearly table and its helpers.
+- test_yearly_table: checks there is one row for each year and the extra money is worked out right.
+- test_stats_with_no_volatility: checks that with no bumps, the average, worst and best endings are all the same.
+- test_csv_text: checks the table turns into neat lines with the right titles on top.
+- TestCharts: checks the picture maker.
+- test_output_is_a_png: checks we really get a picture back.
+- test_figure_is_closed: checks the drawing paper is put away afterwards.
+- test_figure_is_closed_after_an_error: checks the paper is put away even when the drawing goes wrong.
+
+## simulator/ds.py
+- UndoStack: a pile of old plans, so we can go back when we change our mind.
+- UndoStack.__init__: starts with an empty pile.
+- UndoStack.push: puts a plan on top of the pile, so we remember it.
+- UndoStack.pop: takes the top plan off, because the newest change is undone first. An empty pile gives nothing.
+- merge_sort: cuts the list into tiny bits and joins them back in order, so we can line plans up from best to worst quickly.
+- _merge: joins two tidy lines into one by always picking the right one from the front, because merge_sort needs it.
+- binary_search: keeps cutting a tidy line in half to find the first number big enough, so we find it without checking every one.
+
+## tests/test_ds.py
+- get_score: reads the number from a pair, so the sort knows what to compare.
+- TestUndoStack: checks the pile.
+- test_last_in_is_first_out: checks the newest plan comes off first.
+- test_pop_empty_gives_none: checks an empty pile gives nothing and does not break.
+- TestMergeSort: checks the sorting.
+- TestMergeSort.setUp: makes a small muddled list with a tie, so every test starts the same.
+- test_ascending_keeps_tie_order: checks small to big, and that equal ones do not swap places.
+- test_descending_keeps_tie_order: checks big to small, and that equal ones do not swap places.
+- test_empty_and_single_item: checks tiny lists work too.
+- test_input_is_not_changed: checks the list we gave is left alone.
+- TestBinarySearch: checks the finding.
+- TestBinarySearch.setUp: makes a small tidy list with repeats, so every test starts the same.
+- test_exact_match: checks we find a number that is there.
+- test_between_two_values: checks we get the next bigger number when ours is missing.
+- test_duplicates_give_first_index: checks we get the first one when there are twins.
+- test_target_below_all_values: checks a tiny number gives the very first place.
+- test_not_found: checks we say -1 when nothing is big enough.
+- test_matches_a_simple_loop: checks the fast way and the slow way agree.
+
+## simulator/analytics.py
+- yearly_dataframe: puts the results in a neat table with one row for each year, so we can see the money grow and how much is extra.
+- summary_stats: looks at all the pretend endings and finds the average, the worst, the best and how spread out they are, so we know how bumpy it could be.
+- to_csv: turns the table into simple text, so people can open it in Excel.
+
+## simulator/charts.py
+- _in_lakh: makes giant numbers smaller by counting in lakhs, so they are easy to read.
+- _style: gives every chart a title, names on its sides and the same tidy look, so they all match.
+- _draw_growth: draws how the money may grow next to the money put in, so we can see the extra.
+- _draw_inflation: draws the money and what it can really buy, because things cost more every year.
+- _draw_final_corpus: piles up all the pretend endings, so we see which ones happen a lot and which are rare.
+- _draw_allocation: draws one bar for each fund, so we see where the money goes.
+- render_dashboard: puts the four charts on one page and turns it into text, so a web page can show it. Then it puts the paper away, so the computer does not fill up.
