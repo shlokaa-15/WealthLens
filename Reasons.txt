@@ -141,3 +141,6 @@
 - portfolio_allocations: says which funds each plan uses and how much of each, so one plan can mix many funds.
 - simulation_runs: keeps the answers from each pretend-future run, with the seed, so we can make the exact same run again.
 - v_user_portfolio_summary: shows each plan next to its newest answers, so the dashboard can list them in one go.
+
+## db/seed.sql
+- (whole file): puts six ready-made funds into the list, two of each kind, so people have something to pick on day one. Running it again adds nothing twice.
