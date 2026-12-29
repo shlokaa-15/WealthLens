@@ -130,3 +130,6 @@
 - _draw_final_corpus: piles up all the pretend endings, so we see which ones happen a lot and which are rare.
 - _draw_allocation: draws one bar for each fund, so we see where the money goes.
 - render_dashboard: puts the four charts on one page and turns it into text, so a web page can show it. Then it puts the paper away, so the computer does not fill up.
+
+## db/__init__.py
+- (whole file): a name tag on the folder, so Python knows all our database talk lives here and can find it.
