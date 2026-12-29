@@ -183,3 +183,24 @@
 - save_report: writes a report into a brand new file and gives back its name. If the name is used, it adds _2, so old reports are never written over.
 - append_log: adds one line with the time to the end of a person's diary, so we can see what they did and when.
 - read_log: reads the diary back as a list of lines. It jumps to the end first to see if the diary is empty, so an empty or missing diary just gives an empty list.
+
+## tests/test_storage.py
+- StorageTestCase: a shared helper for all the tests below.
+- StorageTestCase.setUp: gives each test a fresh, empty play folder, so tests never touch real reports.
+- StorageTestCase.tearDown: throws the play folder away and puts things back, so the next test starts clean.
+- StorageTestCase.read_file: opens a saved file and reads it, so tests can check what was written.
+- TestSaveReport: checks saving reports.
+- test_writes_text_and_returns_filename: checks the words go in the file and we get its name back.
+- test_filename_is_made_safe: checks a strange title like "../" becomes a plain, safe name.
+- test_blank_title_gets_default_name: checks a title with no letters still gets a name, "report".
+- test_two_reports_do_not_overwrite: checks a second report with the same title does not wipe the first.
+- test_rupee_symbol_is_kept: checks the ₹ sign is saved and read back properly.
+- test_users_have_separate_folders: checks each person's reports go in their own drawer.
+- TestAuditLog: checks the diary.
+- test_missing_log_is_empty_and_creates_nothing: checks reading a diary that is not there gives nothing and makes no folder.
+- test_lines_come_back_oldest_first: checks diary lines come back in the order they were written.
+- test_newlines_in_message_stay_on_one_line: checks one event always stays on one line.
+- test_empty_log_file_gives_empty_list: checks an empty diary gives an empty list.
+- TestUsernames: checks the name rule.
+- test_unsafe_usernames_are_rejected: checks sneaky or wrong names are refused everywhere and nothing gets written.
+- test_edge_usernames_are_accepted: checks names at the edge of the rule, like 3 or 30 letters, still work.
