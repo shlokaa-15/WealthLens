@@ -171,3 +171,6 @@
 - add_run: saves new answers for a plan, but only if the plan belongs to you, so nobody can touch other people's plans.
 - list_portfolios: shows only your own plans, newest first, each with its latest answers, for the dashboard.
 - get_portfolio: fetches one of your plans with all its funds, and gives nothing if the plan is not yours.
+
+## core/__init__.py
+- (whole file): a name tag on the folder, so Python knows our report files and other helpers live here and can find them.
