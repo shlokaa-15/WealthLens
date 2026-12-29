@@ -152,3 +152,6 @@
 - DATABASE_URL: the address of our database, so the app knows where to save things.
 - SECRET_KEY: a secret word that locks the login cookie, so nobody can fake being logged in.
 - ENABLE_NAV: an on/off switch for live fund prices, off unless the teachers allow the internet lookup.
+
+## .env.example
+- (whole file): a blank form showing which settings the app needs, so each person can copy it to .env and fill in their own secrets.
