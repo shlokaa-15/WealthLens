@@ -37,7 +37,7 @@
 - Portfolio.annual_volatility: mixes the funds' bumpiness by slice size, so we know how wild the ride is.
 - Portfolio.monthly_sips: lists the money put in each month, a bit more every year.
 - Portfolio.fixed_projection: grows the money with no surprises, so we have one smooth line.
-- Portfolio.find_goal_month: walks along the smooth line until the piggy bank is big enough, so we know when we get there.
+- Portfolio.find_goal_month: jumps to the middle of the smooth line again and again to find when the piggy bank is first big enough, so we know when we get there.
 - Portfolio.run_simulation: pretends to live the future 1000 times, so we see good, bad and middle endings.
 - Portfolio.__add__: pours two plans into one, so we can see them together.
 

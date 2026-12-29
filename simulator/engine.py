@@ -7,6 +7,7 @@ from abc import ABC, abstractmethod
 
 import numpy as np
 
+from simulator.ds import binary_search
 from simulator.exceptions import (
     AllocationMismatchError,
     InvalidHorizonError,
@@ -103,10 +104,11 @@ class Portfolio:
 
     def find_goal_month(self):
         """Return the first month (from 1) the fixed projection meets the goal."""
-        for month, balance in enumerate(self.fixed_projection(), start=1):
-            if balance >= self.target_goal:
-                return month
-        return None
+        # Binary search needs rising values, and the fixed projection always rises.
+        index = binary_search(self.fixed_projection(), self.target_goal)
+        if index == -1:
+            return None
+        return index + 1  # Index 0 is month 1.
 
     def run_simulation(self, num_paths=1000, seed=42):
         """Run the Monte Carlo simulation and return a dict of results."""
