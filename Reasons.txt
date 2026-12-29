@@ -3,3 +3,6 @@
 - reports/: hides people's saved reports, because they are private.
 - __pycache__/: skips the scrap notes Python makes for itself, because it can make them again.
 - venv/: skips the big box of borrowed tools, because everyone can get their own.
+
+## .gitattributes
+- Reasons.txt merge=union: when two friends both add lines, Git keeps them all, so we do not have to fight over whose stay.
