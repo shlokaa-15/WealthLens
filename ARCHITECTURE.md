@@ -31,7 +31,7 @@ wealthlens/
   ARCHITECTURE.md  CLAUDE.md  README.md  Reasons.txt
   simulator/
     __init__.py
-    exceptions.py         # NegativeInvestmentError, InvalidHorizonError, AllocationMismatchError
+    exceptions.py         # NegativeInvestmentError, InvalidHorizonError, AllocationMismatchError, InvalidInputError
     engine.py             # InvestmentScheme (ABC), EquityFund, HybridFund, DebtFund, Portfolio
     ds.py                 # UndoStack, merge_sort, binary_search
     analytics.py          # Pandas yearly DataFrame, summary stats, CSV
@@ -62,7 +62,7 @@ wealthlens/
 | portfolio_allocations | portfolio_id, scheme_id, percentage | PK (portfolio_id, scheme_id); FK portfolios CASCADE, schemes RESTRICT; CHECK > 0 and <= 100 |
 | simulation_runs | id, portfolio_id, seed, num_paths, total_invested, nominal_median, real_median, p10_corpus, p90_corpus, success_rate, goal_month, run_at | FK portfolios CASCADE; success_rate 0-100; goal_month nullable |
 
-- Money and percentages use NUMERIC. Percentages are stored as 12.50, the engine uses 0.125.
+- Money and percentages use NUMERIC. Percentages are stored as 12.50, the engine uses 0.125. The Flask/database layer must convert with `float(value) / 100` before calling the engine.
 - "Allocations total 100" spans rows, so the app checks it inside the save transaction, not a CHECK.
 - Saved portfolios are not edited; a change saves a new one, so old runs stay valid.
 - Run results are a historical snapshot (with seed and path count), not a cached column that must stay in sync.
@@ -93,6 +93,9 @@ Portfolio.run_simulation(num_paths=1000, seed=42) -> dict
 merge_sort(items, key, reverse=False) -> list
 binary_search(sorted_values, target) -> index of first value >= target, or -1
 UndoStack.push(state); UndoStack.pop() -> state or None
+yearly_dataframe(result) -> DataFrame
+summary_stats(result) -> dict   # mean, std_dev, worst, best
+to_csv(df) -> str
 render_dashboard(result, allocations) -> base64 str
 save_report(username, title, text) -> filename
 append_log(username, message); read_log(username) -> list of str
