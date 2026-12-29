@@ -67,6 +67,10 @@
 - TestAdd: checks pouring two plans together.
 - test_merge_weights_by_sip_and_combines_shared_funds: checks the bigger plan counts more and the same fund is not listed twice.
 - test_different_settings_cannot_merge: checks plans with different rules cannot be mixed.
+- TestAnalytics: checks the yearly table and its helpers.
+- test_yearly_table: checks there is one row for each year and the extra money is worked out right.
+- test_stats_with_no_volatility: checks that with no bumps, the average, worst and best endings are all the same.
+- test_csv_text: checks the table turns into neat lines with the right titles on top.
 
 ## simulator/ds.py
 - UndoStack: a pile of old plans, so we can go back when we change our mind.
@@ -96,3 +100,8 @@
 - test_target_below_all_values: checks a tiny number gives the very first place.
 - test_not_found: checks we say -1 when nothing is big enough.
 - test_matches_a_simple_loop: checks the fast way and the slow way agree.
+
+## simulator/analytics.py
+- yearly_dataframe: puts the results in a neat table with one row for each year, so we can see the money grow and how much is extra.
+- summary_stats: looks at all the pretend endings and finds the average, the worst, the best and how spread out they are, so we know how bumpy it could be.
+- to_csv: turns the table into simple text, so people can open it in Excel.

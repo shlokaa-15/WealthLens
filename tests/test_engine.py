@@ -1,9 +1,10 @@
-"""Tests for simulator/engine.py. Run: python -m unittest tests.test_engine"""
+"""Tests for simulator/engine.py and analytics.py. Run: python -m unittest tests.test_engine"""
 
 import unittest
 
 import numpy as np
 
+from simulator.analytics import summary_stats, to_csv, yearly_dataframe
 from simulator.engine import (
     DebtFund,
     EquityFund,
@@ -166,6 +167,32 @@ class TestAdd(unittest.TestCase):
         for change in changes:
             with self.subTest(change=change), self.assertRaises(ValueError):
                 make_portfolio() + make_portfolio(**change)
+
+
+class TestAnalytics(unittest.TestCase):
+    def test_yearly_table(self):
+        result = make_portfolio().run_simulation()
+        df = yearly_dataframe(result)
+        self.assertEqual(len(df), 10)
+        last = result["yearly"][-1]
+        self.assertAlmostEqual(df["gain"].iloc[-1],
+                               last["nominal_median"] - last["invested"])
+
+    def test_stats_with_no_volatility(self):
+        fund = EquityFund("Calm", 0.10, 0.14, 0.0, 0.01)
+        portfolio = make_portfolio(allocations=[(fund, 1.0)])
+        stats = summary_stats(portfolio.run_simulation())
+        final = portfolio.fixed_projection()[-1]
+        for name in ("mean", "worst", "best"):
+            self.assertAlmostEqual(stats[name], final, places=2)
+        self.assertAlmostEqual(stats["std_dev"], 0, places=2)
+
+    def test_csv_text(self):
+        df = yearly_dataframe(make_portfolio().run_simulation())
+        lines = to_csv(df).splitlines()
+        self.assertEqual(
+            lines[0], "year,invested,nominal_median,real_median,p10,p90,gain")
+        self.assertEqual(len(lines), 11)  # Header plus 10 years.
 
 
 if __name__ == "__main__":
