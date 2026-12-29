@@ -133,3 +133,11 @@
 
 ## db/__init__.py
 - (whole file): a name tag on the folder, so Python knows all our database talk lives here and can find it.
+
+## db/schema.sql
+- users: keeps one card for each person, with a name, an email and a scrambled password, so people can log in and nobody can pretend to be them.
+- schemes: keeps the list of funds people can pick, with how much they might grow, how bumpy they are and their fee.
+- portfolios: keeps each saved plan, with its monthly money, years and goal. The rules stop silly numbers getting in.
+- portfolio_allocations: says which funds each plan uses and how much of each, so one plan can mix many funds.
+- simulation_runs: keeps the answers from each pretend-future run, with the seed, so we can make the exact same run again.
+- v_user_portfolio_summary: shows each plan next to its newest answers, so the dashboard can list them in one go.
