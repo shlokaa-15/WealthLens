@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Log in · WealthLens{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center g-4">
+    <!-- Log in. No action or method: app.js catches the submit and sends JSON. -->
+    <div class="col-md-5">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="h4 card-title mb-3">Log in</h2>
+                <form id="login-form">
+                    <div class="mb-3">
+                        <label for="login-username" class="form-label">Username</label>
+                        <input type="text" id="login-username" name="username" class="form-control"
+                               autocomplete="username" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="login-password" class="form-label">Password</label>
+                        <input type="password" id="login-password" name="password" class="form-control"
+                               autocomplete="current-password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Log in</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register. The limits below copy the server's rules in routes/auth.py. -->
+    <div class="col-md-5">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="h4 card-title mb-3">Register</h2>
+                <form id="register-form">
+                    <div class="mb-3">
+                        <label for="register-username" class="form-label">Username</label>
+                        <input type="text" id="register-username" name="username" class="form-control"
+                               pattern="[A-Za-z0-9_]{3,30}" maxlength="30" autocomplete="username" required>
+                        <div class="form-text">3 to 30 letters, digits or _.</div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="register-email" class="form-label">Email</label>
+                        <input type="email" id="register-email" name="email" class="form-control"
+                               maxlength="255" autocomplete="email" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="register-password" class="form-label">Password</label>
+                        <input type="password" id="register-password" name="password" class="form-control"
+                               minlength="8" maxlength="128" autocomplete="new-password" required>
+                        <div class="form-text">8 to 128 characters.</div>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">Create account</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
