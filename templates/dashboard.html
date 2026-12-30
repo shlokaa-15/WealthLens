@@ -1,0 +1,235 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard · WealthLens{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Left: the plan. The limits copy the CHECK rules in db/schema.sql. -->
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="h5 card-title mb-3">Your plan</h2>
+                <!-- No action or method: app.js catches the submit and sends JSON. -->
+                <form id="plan-form">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Plan name</label>
+                        <!-- Not required: only Save needs a name, and the server checks that. -->
+                        <input type="text" id="name" class="form-control" maxlength="100"
+                               placeholder="Needed to save">
+                    </div>
+                    <div class="mb-3">
+                        <label for="monthly_sip" class="form-label">Monthly SIP (Rs)</label>
+                        <input type="number" id="monthly_sip" class="form-control"
+                               min="500" max="200000" step="any" value="10000" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="step_up_pct" class="form-label">Yearly step-up (%)</label>
+                        <input type="number" id="step_up_pct" class="form-control"
+                               min="0" max="25" step="any" value="10" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="horizon_years" class="form-label">Horizon (years)</label>
+                        <input type="number" id="horizon_years" class="form-control"
+                               min="5" max="25" step="1" value="15" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="target_goal" class="form-label">Target goal (Rs)</label>
+                        <input type="number" id="target_goal" class="form-control"
+                               min="100000" max="50000000" step="any" value="5000000" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="inflation_pct" class="form-label">Inflation (%)</label>
+                        <input type="number" id="inflation_pct" class="form-control"
+                               min="3" max="12" step="any" value="6" required>
+                    </div>
+
+                    <h3 class="h6 mt-4">Funds</h3>
+                    <!-- app.js adds one row per fund here, copied from the template below. -->
+                    <div id="fund-rows"></div>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <button type="button" id="add-fund-btn" class="btn btn-outline-secondary btn-sm">+ Add fund</button>
+                        <span>Total: <strong id="allocation-total">0</strong>%</span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">Simulate</button>
+                    <!-- type="button": these do not submit the form; app.js handles each click. -->
+                    <div class="d-flex gap-2 mt-2">
+                        <button type="button" id="undo-btn" class="btn btn-outline-secondary flex-fill">Undo</button>
+                        <button type="button" id="save-btn" class="btn btn-outline-success flex-fill">Save</button>
+                        <button type="button" id="export-btn" class="btn btn-outline-dark flex-fill">Export</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right: the results, hidden until the first simulation. -->
+    <div class="col-lg-8">
+        <div id="results-empty" class="card shadow-sm">
+            <div class="card-body text-muted">
+                Fill in your plan and press Simulate to see what might happen.
+            </div>
+        </div>
+
+        <div id="results" class="d-none">
+            <!-- Main numbers. app.js fills each one by its id. -->
+            <div class="row g-3 mb-3">
+                <div class="col-sm-6 col-xl-4">
+                    <div class="card shadow-sm h-100"><div class="card-body">
+                        <div class="text-muted small">Total invested</div>
+                        <div class="fs-5 fw-semibold" id="res-invested"></div>
+                    </div></div>
+                </div>
+                <div class="col-sm-6 col-xl-4">
+                    <div class="card shadow-sm h-100"><div class="card-body">
+                        <div class="text-muted small">Median corpus</div>
+                        <div class="fs-5 fw-semibold" id="res-median"></div>
+                    </div></div>
+                </div>
+                <div class="col-sm-6 col-xl-4">
+                    <div class="card shadow-sm h-100"><div class="card-body">
+                        <div class="text-muted small">In today's money</div>
+                        <div class="fs-5 fw-semibold" id="res-real"></div>
+                    </div></div>
+                </div>
+                <div class="col-sm-6 col-xl-4">
+                    <div class="card shadow-sm h-100"><div class="card-body">
+                        <div class="text-muted small">10th to 90th percentile</div>
+                        <div class="fw-semibold" id="res-range"></div>
+                    </div></div>
+                </div>
+                <div class="col-sm-6 col-xl-4">
+                    <div class="card shadow-sm h-100"><div class="card-body">
+                        <div class="text-muted small">Chance of reaching goal</div>
+                        <div class="fs-5 fw-semibold" id="res-success"></div>
+                    </div></div>
+                </div>
+                <div class="col-sm-6 col-xl-4">
+                    <div class="card shadow-sm h-100"><div class="card-body">
+                        <div class="text-muted small">Goal reached (expected return)</div>
+                        <div class="fs-5 fw-semibold" id="res-goal-month"></div>
+                    </div></div>
+                </div>
+            </div>
+
+            <!-- Extra stats of the final corpus, from analytics.summary_stats. -->
+            <div class="card shadow-sm mb-3">
+                <div class="card-body small d-flex flex-wrap gap-4">
+                    <span>Mean: <strong id="res-mean"></strong></span>
+                    <span>Std dev: <strong id="res-std"></strong></span>
+                    <span>Worst: <strong id="res-worst"></strong></span>
+                    <span>Best: <strong id="res-best"></strong></span>
+                </div>
+            </div>
+
+            <!-- The 2x2 Matplotlib picture, sent by the server as a base64 PNG. -->
+            <div class="card shadow-sm mb-3">
+                <div class="card-body">
+                    <img id="chart" class="img-fluid" alt="Simulation charts">
+                </div>
+            </div>
+
+            <!-- Year by year. -->
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h2 class="h6 card-title">Year by year</h2>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-striped mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Year</th>
+                                    <th class="text-end">Invested</th>
+                                    <th class="text-end">Median</th>
+                                    <th class="text-end">Today's money</th>
+                                    <th class="text-end">10th pct</th>
+                                    <th class="text-end">90th pct</th>
+                                </tr>
+                            </thead>
+                            <tbody id="yearly-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Saved portfolios. Sorting is done on the server with our merge sort. -->
+<div class="card shadow-sm mt-4">
+    <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h2 class="h5 card-title mb-0">Saved portfolios</h2>
+            <div class="d-flex gap-2">
+                <!-- The values must be one of SORT_FIELDS in routes/api.py. -->
+                <select id="sort-field" class="form-select form-select-sm" aria-label="Sort by">
+                    <option value="created_at">Date saved</option>
+                    <option value="name">Name</option>
+                    <option value="monthly_sip">Monthly SIP</option>
+                    <option value="nominal_median">Median corpus</option>
+                    <option value="success_rate">Chance of goal</option>
+                </select>
+                <select id="sort-order" class="form-select form-select-sm" aria-label="Order">
+                    <option value="desc">High to low</option>
+                    <option value="asc">Low to high</option>
+                </select>
+            </div>
+        </div>
+
+        <p id="portfolios-empty" class="text-muted mb-0">No saved portfolios yet. Give your plan a name and press Save.</p>
+        <div class="table-responsive">
+            <table class="table table-sm align-middle mb-3">
+                <thead>
+                    <tr>
+                        <th><span class="visually-hidden">Pick</span></th>
+                        <th>Name</th>
+                        <th class="text-end">Monthly SIP</th>
+                        <th class="text-end">Years</th>
+                        <th class="text-end">Median corpus</th>
+                        <th class="text-end">Chance of goal</th>
+                        <th>Saved on</th>
+                    </tr>
+                </thead>
+                <!-- app.js adds one row per portfolio, each with a checkbox. -->
+                <tbody id="portfolio-body"></tbody>
+            </table>
+        </div>
+
+        <div class="d-flex gap-2">
+            <span class="text-muted small align-self-center">Tick exactly two:</span>
+            <button type="button" id="compare-btn" class="btn btn-outline-primary btn-sm">Compare</button>
+            <button type="button" id="merge-btn" class="btn btn-outline-primary btn-sm">Merge</button>
+        </div>
+    </div>
+</div>
+
+<!-- Two portfolios side by side, hidden until Compare is pressed. -->
+<div id="compare-area" class="card shadow-sm mt-4 d-none">
+    <div class="card-body">
+        <h2 class="h5 card-title">Comparison</h2>
+        <div class="table-responsive">
+            <table class="table table-sm mb-0">
+                <thead>
+                    <tr>
+                        <th></th>
+                        <th class="text-end" id="compare-name-0"></th>
+                        <th class="text-end" id="compare-name-1"></th>
+                    </tr>
+                </thead>
+                <!-- app.js adds one row per figure, e.g. "Median corpus". -->
+                <tbody id="compare-body"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- One fund row. app.js copies this each time "+ Add fund" is pressed. A <template> is never shown itself. -->
+<template id="fund-row-template">
+    <div class="fund-row input-group input-group-sm mb-2">
+        <select class="form-select fund-select" aria-label="Fund" required></select>
+        <input type="number" class="form-control fund-pct" aria-label="Percentage"
+               min="0.01" max="100" step="any" required>
+        <span class="input-group-text">%</span>
+        <button type="button" class="btn btn-outline-danger remove-fund-btn" aria-label="Remove fund">&times;</button>
+    </div>
+</template>
+{% endblock %}

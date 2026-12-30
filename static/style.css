@@ -1,0 +1,22 @@
+/* WealthLens styles. Bootstrap does most of the work; these are small extras. */
+
+/* Keep the footer near the bottom of the window, even on a short page. */
+main {
+    min-height: calc(100vh - 160px);
+}
+
+/* Make the app name in the top bar stand out a little. */
+.navbar-brand {
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+/* Rounder cards look softer than Bootstrap's default corners. */
+.card {
+    border-radius: 0.75rem;
+}
+
+/* Leave room under a message so it does not touch the cards below. */
+#message {
+    margin-bottom: 1.5rem;
+}
