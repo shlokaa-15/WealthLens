@@ -197,6 +197,7 @@ function readPlan() {
         });
     }
     return {
+        name: document.getElementById("name").value,  // Only Save needs it; the others ignore it.
         monthly_sip: Number(document.getElementById("monthly_sip").value),
         step_up_pct: Number(document.getElementById("step_up_pct").value),
         horizon_years: Number(document.getElementById("horizon_years").value),
@@ -204,6 +205,21 @@ function readPlan() {
         inflation_pct: Number(document.getElementById("inflation_pct").value),
         allocations: allocations,
     };
+}
+
+// Put a plan back into the form: the opposite of readPlan. Used by Undo.
+function fillForm(plan) {
+    document.getElementById("name").value = plan.name;
+    document.getElementById("monthly_sip").value = plan.monthly_sip;
+    document.getElementById("step_up_pct").value = plan.step_up_pct;
+    document.getElementById("horizon_years").value = plan.horizon_years;
+    document.getElementById("target_goal").value = plan.target_goal;
+    document.getElementById("inflation_pct").value = plan.inflation_pct;
+
+    document.getElementById("fund-rows").replaceChildren();  // Remove the old fund rows first.
+    for (const item of plan.allocations) {
+        addFundRow(item.scheme_id, item.percentage);
+    }
 }
 
 
@@ -228,6 +244,15 @@ async function handleSimulate(event) {
     }
 }
 
+// Describe when the goal is reached. goal_month is null when it is not reached at the expected return.
+function goalText(goalMonth) {
+    if (goalMonth === null) {
+        return "Not reached";
+    }
+    const years = (goalMonth / 12).toFixed(1);
+    return "Month " + goalMonth + " (" + years + " yrs)";
+}
+
 // Fill the result cards, chart and year-by-year table from the server's reply.
 function showResults(reply) {
     const result = reply.result;
@@ -238,13 +263,7 @@ function showResults(reply) {
     setText("res-real", rupees(result.real_median));
     setText("res-range", rupees(result.p10_corpus) + " to " + rupees(result.p90_corpus));
     setText("res-success", result.success_rate.toFixed(1) + "%");
-    // goal_month is null when the goal is not reached at the expected return.
-    if (result.goal_month === null) {
-        setText("res-goal-month", "Not reached");
-    } else {
-        const years = (result.goal_month / 12).toFixed(1);
-        setText("res-goal-month", "Month " + result.goal_month + " (" + years + " yrs)");
-    }
+    setText("res-goal-month", goalText(result.goal_month));
 
     setText("res-mean", rupees(summary.mean));
     setText("res-std", rupees(summary.std_dev));
@@ -282,6 +301,196 @@ function showResults(reply) {
 }
 
 
+// ---------- undo, save, export ----------
+
+// Go back to the plan simulated before this one. The server keeps the undo stack.
+async function handleUndo() {
+    clearMessage();
+    try {
+        const reply = await postJSON("/api/undo", {});
+        fillForm(reply.plan);
+        showResults(reply);
+        showMessage("Went back to your previous plan.", "success");
+    } catch (error) {
+        showMessage(error.message, "danger");
+    }
+}
+
+// Save the plan (with its first run) to the database, then refresh the saved list.
+async function handleSave() {
+    clearMessage();
+    const plan = readPlan();
+    try {
+        await postJSON("/api/save", plan);
+        showMessage('Saved "' + plan.name.trim() + '".', "success");
+        loadPortfolios();
+    } catch (error) {
+        showMessage(error.message, "danger");
+    }
+}
+
+// Ask the server to write a .txt report. The server picks the file name and tells us.
+async function handleExport() {
+    clearMessage();
+    try {
+        const reply = await postJSON("/api/export", readPlan());
+        showMessage("Report saved as " + reply.filename + ".", "success");
+    } catch (error) {
+        showMessage(error.message, "danger");
+    }
+}
+
+
+// ---------- saved portfolios, compare, merge ----------
+
+// Get the saved portfolios, sorted as the two dropdowns say, and show them in the table.
+async function loadPortfolios() {
+    const query = new URLSearchParams({
+        sort: document.getElementById("sort-field").value,
+        order: document.getElementById("sort-order").value,
+    });
+    try {
+        const reply = await getJSON("/api/portfolios?" + query);
+        showPortfolios(reply.portfolios);
+    } catch (error) {
+        showMessage(error.message, "danger");
+    }
+}
+
+// Rebuild the saved-portfolios table, one row (with a tick box) per portfolio.
+function showPortfolios(portfolios) {
+    const body = document.getElementById("portfolio-body");
+    body.replaceChildren();
+    for (const item of portfolios) {
+        const tr = document.createElement("tr");
+
+        const tickCell = document.createElement("td");
+        const tick = document.createElement("input");
+        tick.type = "checkbox";
+        tick.className = "form-check-input pick-box";
+        tick.value = item.portfolio_id;
+        tick.setAttribute("aria-label", "Pick " + item.name);
+        tickCell.appendChild(tick);
+        tr.appendChild(tickCell);
+
+        // A portfolio always has a run, but show "-" just in case one is missing.
+        const median = item.nominal_median === null ? "-" : rupees(item.nominal_median);
+        const success = item.success_rate === null ? "-" : item.success_rate.toFixed(1) + "%";
+        const cells = [
+            [item.name, ""],
+            [rupees(item.monthly_sip), "text-end"],
+            [item.horizon_years, "text-end"],
+            [median, "text-end"],
+            [success, "text-end"],
+            [new Date(item.created_at).toLocaleDateString("en-IN"), ""],
+        ];
+        for (const [text, className] of cells) {
+            const td = document.createElement("td");
+            td.textContent = text;
+            td.className = className;
+            tr.appendChild(td);
+        }
+        body.appendChild(tr);
+    }
+
+    // Show the "nothing saved yet" note only when the list is empty.
+    document.getElementById("portfolios-empty").classList.toggle("d-none", portfolios.length > 0);
+}
+
+// Return the ids of the ticked portfolios, or null (with a message) if it is not exactly two.
+function pickedIds() {
+    const ids = [];
+    for (const tick of document.querySelectorAll(".pick-box:checked")) {
+        ids.push(Number(tick.value));
+    }
+    if (ids.length !== 2) {
+        showMessage("Please tick exactly two portfolios.", "danger");
+        return null;
+    }
+    return ids;
+}
+
+// Run two saved portfolios again and show them side by side.
+async function handleCompare() {
+    clearMessage();
+    const ids = pickedIds();
+    if (ids === null) {
+        return;
+    }
+    try {
+        const reply = await postJSON("/api/compare", { ids: ids });
+        showComparison(reply.portfolios);
+    } catch (error) {
+        showMessage(error.message, "danger");
+    }
+}
+
+// Fill the comparison table: one row per figure, one column per portfolio.
+function showComparison(items) {
+    setText("compare-name-0", items[0].portfolio.name);
+    setText("compare-name-1", items[1].portfolio.name);
+
+    // Each line is a label and a function that reads that figure from one portfolio.
+    const lines = [
+        ["Monthly SIP", (item) => rupees(item.portfolio.monthly_sip)],
+        ["Step-up", (item) => item.portfolio.step_up_pct + "%"],
+        ["Horizon", (item) => item.portfolio.horizon_years + " years"],
+        ["Target goal", (item) => rupees(item.portfolio.target_goal)],
+        ["Inflation", (item) => item.portfolio.inflation_pct + "%"],
+        ["Funds", (item) => item.portfolio.allocations
+            .map((row) => row.name + " " + row.percentage + "%").join(", ")],
+        ["Total invested", (item) => rupees(item.result.total_invested)],
+        ["Median corpus", (item) => rupees(item.result.nominal_median)],
+        ["In today's money", (item) => rupees(item.result.real_median)],
+        ["10th percentile", (item) => rupees(item.result.p10_corpus)],
+        ["90th percentile", (item) => rupees(item.result.p90_corpus)],
+        ["Chance of goal", (item) => item.result.success_rate.toFixed(1) + "%"],
+        ["Goal reached", (item) => goalText(item.result.goal_month)],
+        ["Std dev", (item) => rupees(item.summary.std_dev)],
+        ["Worst", (item) => rupees(item.summary.worst)],
+        ["Best", (item) => rupees(item.summary.best)],
+    ];
+
+    const body = document.getElementById("compare-body");
+    body.replaceChildren();
+    for (const [label, read] of lines) {
+        const tr = document.createElement("tr");
+        const th = document.createElement("th");
+        th.textContent = label;
+        tr.appendChild(th);
+        for (const item of items) {
+            const td = document.createElement("td");
+            td.className = "text-end";
+            td.textContent = read(item);
+            tr.appendChild(td);
+        }
+        body.appendChild(tr);
+    }
+
+    const area = document.getElementById("compare-area");
+    area.classList.remove("d-none");
+    area.scrollIntoView({ behavior: "smooth" });
+}
+
+// Add two saved portfolios together and show the combined plan in the main results area.
+async function handleMerge() {
+    clearMessage();
+    const ids = pickedIds();
+    if (ids === null) {
+        return;
+    }
+    try {
+        const reply = await postJSON("/api/merge", { ids: ids });
+        showResults(reply);
+        const funds = reply.allocations.map((row) => row.name + " " + row.percentage + "%").join(", ");
+        showMessage("Merged plan: " + rupees(reply.monthly_sip) + " a month into " + funds + ".", "success");
+        window.scrollTo({ top: 0, behavior: "smooth" });  // The results and message are at the top.
+    } catch (error) {
+        showMessage(error.message, "danger");
+    }
+}
+
+
 // ---------- start ----------
 
 // Connect each form or button on this page to its handler.
@@ -308,5 +517,14 @@ if (planForm) {
     document.getElementById("add-fund-btn").addEventListener("click", function () {
         addFundRow();
     });
+    document.getElementById("undo-btn").addEventListener("click", handleUndo);
+    document.getElementById("save-btn").addEventListener("click", handleSave);
+    document.getElementById("export-btn").addEventListener("click", handleExport);
+    document.getElementById("compare-btn").addEventListener("click", handleCompare);
+    document.getElementById("merge-btn").addEventListener("click", handleMerge);
+    // Changing either dropdown asks the server for the list again, sorted the new way.
+    document.getElementById("sort-field").addEventListener("change", loadPortfolios);
+    document.getElementById("sort-order").addEventListener("change", loadPortfolios);
     loadSchemes();
+    loadPortfolios();
 }
