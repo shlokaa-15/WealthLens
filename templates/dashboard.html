@@ -2,61 +2,135 @@
 
 {% block title %}Dashboard · WealthLens{% endblock %}
 
+{% block body_class %}dash-page{% endblock %}
+
 {% block content %}
+<div class="dash-header d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+    <div>
+        <div class="dash-eyebrow mb-1">Workspace</div>
+        <h1 class="h3 dash-title mb-1">SIP &amp; Goal Simulator</h1>
+        <p class="dash-subtitle mb-0">Model your monthly plan, explore projections, and compare saved portfolios.</p>
+    </div>
+</div>
+
 <div class="row g-4">
     <!-- Left: the plan. The limits copy the CHECK rules in db/schema.sql. -->
     <div class="col-lg-4">
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <h2 class="h5 card-title mb-3">Your plan</h2>
+        <div class="card dash-card shadow-sm">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <h2 class="h5 dash-section-title mb-0">Your plan</h2>
+                    <span class="dash-chip">SIP</span>
+                </div>
+                <!-- One-click presets fill the plan fields below (handled in app.js). -->
+                <div class="mb-3">
+                    <div class="dash-stat-label mb-2">Quick presets</div>
+                    <div class="d-flex flex-wrap gap-2" role="group" aria-label="Quick SIP presets">
+                        <button type="button" class="btn btn-sm dash-preset-btn"
+                                data-preset="starter"
+                                title="₹5,000/mo · 10 yrs · 5% step-up · ₹15L goal">
+                            Starter
+                        </button>
+                        <button type="button" class="btn btn-sm dash-preset-btn"
+                                data-preset="balanced"
+                                title="₹15,000/mo · 15 yrs · 10% step-up · ₹75L goal">
+                            Balanced
+                        </button>
+                        <button type="button" class="btn btn-sm dash-preset-btn"
+                                data-preset="aggressive"
+                                title="₹25,000/mo · 20 yrs · 12% step-up · ₹2Cr goal">
+                            Aggressive
+                        </button>
+                    </div>
+                </div>
                 <!-- No action or method: app.js catches the submit and sends JSON. -->
                 <form id="plan-form">
                     <div class="mb-3">
-                        <label for="name" class="form-label">Plan name</label>
+                        <label for="name" class="form-label auth-label">Plan name</label>
                         <!-- Not required: only Save needs a name, and the server checks that. -->
-                        <input type="text" id="name" class="form-control" maxlength="100"
+                        <input type="text" id="name" class="form-control auth-input" maxlength="100"
                                placeholder="Needed to save">
                     </div>
-                    <div class="mb-3">
-                        <label for="monthly_sip" class="form-label">Monthly SIP (Rs)</label>
-                        <input type="number" id="monthly_sip" class="form-control"
-                               min="500" max="200000" step="any" value="10000" required>
-                    </div>
-                    <div class="mb-3">
-                        <label for="step_up_pct" class="form-label">Yearly step-up (%)</label>
-                        <input type="number" id="step_up_pct" class="form-control"
-                               min="0" max="25" step="any" value="10" required>
-                    </div>
-                    <div class="mb-3">
-                        <label for="horizon_years" class="form-label">Horizon (years)</label>
-                        <input type="number" id="horizon_years" class="form-control"
-                               min="5" max="25" step="1" value="15" required>
-                    </div>
-                    <div class="mb-3">
-                        <label for="target_goal" class="form-label">Target goal (Rs)</label>
-                        <input type="number" id="target_goal" class="form-control"
-                               min="100000" max="50000000" step="any" value="5000000" required>
-                    </div>
-                    <div class="mb-3">
-                        <label for="inflation_pct" class="form-label">Inflation (%)</label>
-                        <input type="number" id="inflation_pct" class="form-control"
-                               min="3" max="12" step="any" value="6" required>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label for="monthly_sip" class="form-label auth-label">
+                                Monthly SIP (₹)
+                                <span class="wl-tip wl-tip-start" tabindex="0"
+                                      aria-label="About Monthly SIP"
+                                      data-tip="Systematic Investment Plan: the fixed amount you invest every month.">?</span>
+                            </label>
+                            <input type="number" id="monthly_sip" class="form-control auth-input dash-num"
+                                   min="500" max="200000" step="any" value="10000" required>
+                        </div>
+                        <div class="col-6">
+                            <label for="target_goal" class="form-label auth-label">
+                                Target goal (₹)
+                                <span class="wl-tip wl-tip-end" tabindex="0"
+                                      aria-label="About Target goal"
+                                      data-tip="The final amount you hope to reach by the end of your investment horizon.">?</span>
+                            </label>
+                            <input type="number" id="target_goal" class="form-control auth-input dash-num"
+                                   min="100000" max="50000000" step="any" value="5000000" required>
+                        </div>
+                        <div class="col-6">
+                            <label for="step_up_pct" class="form-label auth-label">
+                                Step-up (%/yr)
+                                <span class="wl-tip wl-tip-start" tabindex="0"
+                                      aria-label="About Step-up"
+                                      data-tip="How much you increase your monthly SIP each year (e.g. 10% turns ₹10,000 into ₹11,000 in Year 2).">?</span>
+                            </label>
+                            <input type="number" id="step_up_pct" class="form-control auth-input dash-num"
+                                   min="0" max="25" step="any" value="10" required>
+                        </div>
+                        <div class="col-6">
+                            <label for="horizon_years" class="form-label auth-label">
+                                Horizon (yrs)
+                                <span class="wl-tip wl-tip-end" tabindex="0"
+                                      aria-label="About Horizon"
+                                      data-tip="Total number of years you plan to keep investing.">?</span>
+                            </label>
+                            <input type="number" id="horizon_years" class="form-control auth-input dash-num"
+                                   min="5" max="25" step="1" value="15" required>
+                        </div>
+                        <div class="col-12">
+                            <label for="inflation_pct" class="form-label auth-label">
+                                Inflation (%)
+                                <span class="wl-tip wl-tip-start" tabindex="0"
+                                      aria-label="About Inflation"
+                                      data-tip="How fast prices rise each year (~6% in India). Higher inflation reduces future buying power.">?</span>
+                            </label>
+                            <input type="number" id="inflation_pct" class="form-control auth-input dash-num"
+                                   min="3" max="12" step="any" value="6" required>
+                        </div>
                     </div>
 
-                    <h3 class="h6 mt-4">Funds</h3>
+                    <div class="dash-divider my-4"></div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h3 class="h6 dash-section-title mb-0">
+                            Fund allocation
+                            <span class="wl-tip wl-tip-start" tabindex="0"
+                                  aria-label="About Fund allocation"
+                                  data-tip="Split your SIP across fund types to total 100%. Equity = higher growth/risk, Hybrid = balanced, Debt = steadier/lower risk.">?</span>
+                        </h3>
+                        <span class="dash-total-pill">Total: <strong id="allocation-total">0</strong>%</span>
+                    </div>
                     <!-- app.js adds one row per fund here, copied from the template below. -->
                     <div id="fund-rows"></div>
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <button type="button" id="add-fund-btn" class="btn btn-outline-secondary btn-sm">+ Add fund</button>
-                        <span>Total: <strong id="allocation-total">0</strong>%</span>
+                    <div class="mb-4">
+                        <button type="button" id="add-fund-btn" class="btn dash-btn-subtle btn-sm w-100">+ Add fund</button>
                     </div>
 
-                    <button type="submit" class="btn btn-primary w-100">Simulate</button>
+                    <button type="submit" id="simulate-btn" class="btn auth-btn-primary w-100 d-inline-flex align-items-center justify-content-center gap-2">
+                        <span id="simulate-spinner" class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                        <span id="simulate-btn-label">Simulate</span>
+                    </button>
                     <!-- type="button": these do not submit the form; app.js handles each click. -->
                     <div class="d-flex gap-2 mt-2">
-                        <button type="button" id="undo-btn" class="btn btn-outline-secondary flex-fill">Undo</button>
-                        <button type="button" id="save-btn" class="btn btn-outline-success flex-fill">Save</button>
-                        <button type="button" id="export-btn" class="btn btn-outline-dark flex-fill">Export</button>
+                        <button type="button" id="undo-btn" class="btn dash-btn-subtle flex-fill">Undo</button>
+                        <button type="button" id="save-btn" class="btn dash-btn-emerald-outline flex-fill">Save</button>
+                        <button type="button" id="export-btn" class="btn dash-btn-subtle flex-fill">Export</button>
                     </div>
                 </form>
             </div>
@@ -65,9 +139,23 @@
 
     <!-- Right: the results, hidden until the first simulation. -->
     <div class="col-lg-8">
-        <div id="results-empty" class="card shadow-sm">
-            <div class="card-body text-muted">
-                Fill in your plan and press Simulate to see what might happen.
+        <div id="results-empty" class="card dash-card dash-empty-card shadow-sm">
+            <div class="card-body d-flex flex-column align-items-center justify-content-center text-center p-5">
+                <div class="dash-empty-icon mb-3" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M0 0h1v15h15v1H0zm14.817 3.113a.5.5 0 0 1 .07.704l-4.5 5.5a.5.5 0 0 1-.74.037L7.06 6.767l-3.656 5.027a.5.5 0 0 1-.808-.588l4-5.5a.5.5 0 0 1 .758-.06l2.609 2.61 4.15-5.073a.5.5 0 0 1 .704-.07"/>
+                    </svg>
+                </div>
+                <h2 class="h5 dash-section-title mb-2">Ready to simulate your plan</h2>
+                <p class="dash-subtitle mb-4" style="max-width: 400px;">
+                    Set your monthly SIP, horizon, and fund allocation on the left, then press
+                    <strong>Simulate</strong> to view projected outcomes.
+                </p>
+                <div class="d-flex flex-wrap justify-content-center gap-2">
+                    <span class="dash-preview-chip">Median &amp; 10–90% range</span>
+                    <span class="dash-preview-chip">Inflation-adjusted value</span>
+                    <span class="dash-preview-chip">Goal probability</span>
+                </div>
             </div>
         </div>
 
@@ -75,66 +163,202 @@
             <!-- Main numbers. app.js fills each one by its id. -->
             <div class="row g-3 mb-3">
                 <div class="col-sm-6 col-xl-4">
-                    <div class="card shadow-sm h-100"><div class="card-body">
-                        <div class="text-muted small">Total invested</div>
-                        <div class="fs-5 fw-semibold" id="res-invested"></div>
+                    <div class="card dash-card kpi-card kpi-blue shadow-sm h-100"><div class="card-body p-3">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <span class="kpi-label">
+                                Total invested
+                                <span class="wl-tip wl-tip-start" tabindex="0"
+                                      aria-label="About Total invested"
+                                      data-tip="Total cash you put in from your own pocket over the full horizon.">?</span>
+                            </span>
+                            <span class="kpi-icon kpi-icon-blue" aria-hidden="true">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16">
+                                    <path d="M1 3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1zm7 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4"/>
+                                    <path d="M0 5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H1a1 1 0 0 1-1-1zm3 0a2 2 0 0 1-2 2v4a2 2 0 0 1 2 2h10a2 2 0 0 1 2-2V7a2 2 0 0 1-2-2z"/>
+                                </svg>
+                            </span>
+                        </div>
+                        <div class="kpi-value dash-num" id="res-invested"></div>
                     </div></div>
                 </div>
                 <div class="col-sm-6 col-xl-4">
-                    <div class="card shadow-sm h-100"><div class="card-body">
-                        <div class="text-muted small">Median corpus</div>
-                        <div class="fs-5 fw-semibold" id="res-median"></div>
+                    <div class="card dash-card kpi-card kpi-blue shadow-sm h-100"><div class="card-body p-3">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <span class="kpi-label">
+                                Median corpus
+                                <span class="wl-tip" tabindex="0"
+                                      aria-label="About Median corpus"
+                                      data-tip="Middle final amount across 1,000 simulated market futures (half did better, half did worse).">?</span>
+                            </span>
+                            <span class="kpi-icon kpi-icon-blue" aria-hidden="true">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16">
+                                    <path d="M0 0h1v15h15v1H0zm14.817 3.113a.5.5 0 0 1 .07.704l-4.5 5.5a.5.5 0 0 1-.74.037L7.06 6.767l-3.656 5.027a.5.5 0 0 1-.808-.588l4-5.5a.5.5 0 0 1 .758-.06l2.609 2.61 4.15-5.073a.5.5 0 0 1 .704-.07"/>
+                                </svg>
+                            </span>
+                        </div>
+                        <div class="kpi-value dash-num" id="res-median"></div>
                     </div></div>
                 </div>
                 <div class="col-sm-6 col-xl-4">
-                    <div class="card shadow-sm h-100"><div class="card-body">
-                        <div class="text-muted small">In today's money</div>
-                        <div class="fs-5 fw-semibold" id="res-real"></div>
+                    <div class="card dash-card kpi-card kpi-emerald shadow-sm h-100"><div class="card-body p-3">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <span class="kpi-label">
+                                In today's money
+                                <span class="wl-tip wl-tip-end" tabindex="0"
+                                      aria-label="About In today's money"
+                                      data-tip="What the final corpus feels like in today's buying power after removing inflation.">?</span>
+                            </span>
+                            <span class="kpi-icon kpi-icon-emerald" aria-hidden="true">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16">
+                                    <path d="M4 3.06h2.726c1.22 0 2.12.575 2.325 1.724H4v1.051h5.051C8.855 7.001 8 7.558 6.788 7.558H4v1.317L8.437 14h2.11L6.095 8.884h.855c2.316-.018 3.465-1.476 3.688-3.049H12V4.784h-1.345c-.08-.778-.357-1.335-.793-1.732H12V2H4z"/>
+                                </svg>
+                            </span>
+                        </div>
+                        <div class="kpi-value dash-num" id="res-real"></div>
                     </div></div>
                 </div>
                 <div class="col-sm-6 col-xl-4">
-                    <div class="card shadow-sm h-100"><div class="card-body">
-                        <div class="text-muted small">10th to 90th percentile</div>
-                        <div class="fw-semibold" id="res-range"></div>
+                    <div class="card dash-card kpi-card kpi-blue shadow-sm h-100"><div class="card-body p-3">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <span class="kpi-label">
+                                10th–90th percentile
+                                <span class="wl-tip wl-tip-start" tabindex="0"
+                                      aria-label="About 10th-90th percentile"
+                                      data-tip="Realistic outcome range: 10th is a rough market, 90th is a strong market.">?</span>
+                            </span>
+                            <span class="kpi-icon kpi-icon-blue" aria-hidden="true">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16">
+                                    <path d="M4 11H2v3h2zm5-4H7v7h2zm5-5v12h-2V2z"/>
+                                </svg>
+                            </span>
+                        </div>
+                        <div class="kpi-value kpi-value-sm dash-num" id="res-range"></div>
                     </div></div>
                 </div>
                 <div class="col-sm-6 col-xl-4">
-                    <div class="card shadow-sm h-100"><div class="card-body">
-                        <div class="text-muted small">Chance of reaching goal</div>
-                        <div class="fs-5 fw-semibold" id="res-success"></div>
+                    <div class="card dash-card kpi-card kpi-emerald shadow-sm h-100"><div class="card-body p-3">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <span class="kpi-label">
+                                Chance of reaching goal
+                                <span class="wl-tip" tabindex="0"
+                                      aria-label="About Chance of reaching goal"
+                                      data-tip="Percentage of the 1,000 simulated futures that hit or beat your target goal.">?</span>
+                            </span>
+                            <span class="kpi-icon kpi-icon-emerald" aria-hidden="true">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16">
+                                    <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/>
+                                    <path d="m10.97 4.97-.02.022-3.473 4.425-2.093-2.094a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-1.071-1.05"/>
+                                </svg>
+                            </span>
+                        </div>
+                        <div class="kpi-value dash-num" id="res-success"></div>
                     </div></div>
                 </div>
                 <div class="col-sm-6 col-xl-4">
-                    <div class="card shadow-sm h-100"><div class="card-body">
-                        <div class="text-muted small">Goal reached (expected return)</div>
-                        <div class="fs-5 fw-semibold" id="res-goal-month"></div>
+                    <div class="card dash-card kpi-card kpi-emerald shadow-sm h-100"><div class="card-body p-3">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <span class="kpi-label">
+                                Goal reached (expected)
+                                <span class="wl-tip wl-tip-end" tabindex="0"
+                                      aria-label="About Goal reached"
+                                      data-tip="Month/year you would reach your target assuming steady average returns.">?</span>
+                            </span>
+                            <span class="kpi-icon kpi-icon-emerald" aria-hidden="true">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16">
+                                    <path d="M8 3.5a.5.5 0 0 0-1 0V9a.5.5 0 0 0 .252.434l3.5 2a.5.5 0 0 0 .496-.868L8 8.71z"/>
+                                    <path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16m7-8A7 7 0 1 1 1 8a7 7 0 0 1 14 0"/>
+                                </svg>
+                            </span>
+                        </div>
+                        <div class="kpi-value kpi-value-sm dash-num" id="res-goal-month"></div>
                     </div></div>
                 </div>
             </div>
 
             <!-- Extra stats of the final corpus, from analytics.summary_stats. -->
-            <div class="card shadow-sm mb-3">
-                <div class="card-body small d-flex flex-wrap gap-4">
-                    <span>Mean: <strong id="res-mean"></strong></span>
-                    <span>Std dev: <strong id="res-std"></strong></span>
-                    <span>Worst: <strong id="res-worst"></strong></span>
-                    <span>Best: <strong id="res-best"></strong></span>
+            <div class="card dash-card shadow-sm mb-3">
+                <div class="card-body py-3 px-4 dash-stats-strip">
+                    <div class="dash-stat-item">
+                        <span class="dash-stat-label">
+                            Mean
+                            <span class="wl-tip wl-tip-start" tabindex="0"
+                                  aria-label="About Mean"
+                                  data-tip="Simple average final corpus across all 1,000 simulated scenarios.">?</span>
+                        </span>
+                        <strong class="dash-num" id="res-mean"></strong>
+                    </div>
+                    <div class="dash-stat-item">
+                        <span class="dash-stat-label">
+                            Std dev
+                            <span class="wl-tip" tabindex="0"
+                                  aria-label="About Std dev"
+                                  data-tip="How spread out the outcomes are. Higher means bigger swings and more risk.">?</span>
+                        </span>
+                        <strong class="dash-num" id="res-std"></strong>
+                    </div>
+                    <div class="dash-stat-item">
+                        <span class="dash-stat-label">
+                            Worst
+                            <span class="wl-tip" tabindex="0"
+                                  aria-label="About Worst"
+                                  data-tip="The single lowest final amount out of all 1,000 simulated runs.">?</span>
+                        </span>
+                        <strong class="dash-num" id="res-worst"></strong>
+                    </div>
+                    <div class="dash-stat-item">
+                        <span class="dash-stat-label">
+                            Best
+                            <span class="wl-tip wl-tip-end" tabindex="0"
+                                  aria-label="About Best"
+                                  data-tip="The single highest final amount out of all 1,000 simulated runs.">?</span>
+                        </span>
+                        <strong class="dash-num" id="res-best"></strong>
+                    </div>
                 </div>
             </div>
 
-            <!-- The 2x2 Matplotlib picture, sent by the server as a base64 PNG. -->
-            <div class="card shadow-sm mb-3">
-                <div class="card-body">
-                    <img id="chart" class="img-fluid" alt="Simulation charts">
+            <!-- Interactive 2x2 Plotly charts, rendered by app.js. -->
+            <div class="row g-3 mb-3">
+                <div class="col-12 col-xl-6">
+                    <div class="card dash-card shadow-sm h-100">
+                        <div class="card-body p-3">
+                            <h2 class="h6 dash-section-title mb-2">How the money may grow</h2>
+                            <div id="chart-growth" class="wl-plotly-chart"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-xl-6">
+                    <div class="card dash-card shadow-sm h-100">
+                        <div class="card-body p-3">
+                            <h2 class="h6 dash-section-title mb-2">What inflation takes away</h2>
+                            <div id="chart-inflation" class="wl-plotly-chart"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-xl-6">
+                    <div class="card dash-card shadow-sm h-100">
+                        <div class="card-body p-3">
+                            <h2 class="h6 dash-section-title mb-2">Where the simulated paths end</h2>
+                            <div id="chart-histogram" class="wl-plotly-chart"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-xl-6">
+                    <div class="card dash-card shadow-sm h-100">
+                        <div class="card-body p-3">
+                            <h2 class="h6 dash-section-title mb-2">Where each SIP goes</h2>
+                            <div id="chart-allocation" class="wl-plotly-chart"></div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
             <!-- Year by year. -->
-            <div class="card shadow-sm">
-                <div class="card-body">
-                    <h2 class="h6 card-title">Year by year</h2>
+            <div class="card dash-card shadow-sm">
+                <div class="card-body p-4">
+                    <h2 class="h6 dash-section-title mb-3">Year by year</h2>
                     <div class="table-responsive">
-                        <table class="table table-sm table-striped mb-0">
+                        <table class="table table-sm table-hover dash-table mb-0">
                             <thead>
                                 <tr>
                                     <th>Year</th>
@@ -145,7 +369,7 @@
                                     <th class="text-end">90th pct</th>
                                 </tr>
                             </thead>
-                            <tbody id="yearly-body"></tbody>
+                            <tbody id="yearly-body" class="dash-num"></tbody>
                         </table>
                     </div>
                 </div>
@@ -155,29 +379,32 @@
 </div>
 
 <!-- Saved portfolios. Sorting is done on the server with our merge sort. -->
-<div class="card shadow-sm mt-4">
-    <div class="card-body">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-            <h2 class="h5 card-title mb-0">Saved portfolios</h2>
+<div class="card dash-card shadow-sm mt-4">
+    <div class="card-body p-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+            <div>
+                <h2 class="h5 dash-section-title mb-0">Saved portfolios</h2>
+                <p class="dash-stat-label mb-0 mt-1">Select any two portfolios to compare side by side or merge.</p>
+            </div>
             <div class="d-flex gap-2">
                 <!-- The values must be one of SORT_FIELDS in routes/api.py. -->
-                <select id="sort-field" class="form-select form-select-sm" aria-label="Sort by">
+                <select id="sort-field" class="form-select form-select-sm auth-input dash-select" aria-label="Sort by">
                     <option value="created_at">Date saved</option>
                     <option value="name">Name</option>
                     <option value="monthly_sip">Monthly SIP</option>
                     <option value="nominal_median">Median corpus</option>
                     <option value="success_rate">Chance of goal</option>
                 </select>
-                <select id="sort-order" class="form-select form-select-sm" aria-label="Order">
+                <select id="sort-order" class="form-select form-select-sm auth-input dash-select" aria-label="Order">
                     <option value="desc">High to low</option>
                     <option value="asc">Low to high</option>
                 </select>
             </div>
         </div>
 
-        <p id="portfolios-empty" class="text-muted mb-0">No saved portfolios yet. Give your plan a name and press Save.</p>
+        <p id="portfolios-empty" class="dash-subtitle small mb-3">No saved portfolios yet. Give your plan a name and press Save.</p>
         <div class="table-responsive">
-            <table class="table table-sm align-middle mb-3">
+            <table class="table table-sm table-hover align-middle dash-table mb-3">
                 <thead>
                     <tr>
                         <th><span class="visually-hidden">Pick</span></th>
@@ -190,33 +417,33 @@
                     </tr>
                 </thead>
                 <!-- app.js adds one row per portfolio, each with a checkbox. -->
-                <tbody id="portfolio-body"></tbody>
+                <tbody id="portfolio-body" class="dash-num"></tbody>
             </table>
         </div>
 
-        <div class="d-flex gap-2">
-            <span class="text-muted small align-self-center">Tick exactly two:</span>
-            <button type="button" id="compare-btn" class="btn btn-outline-primary btn-sm">Compare</button>
-            <button type="button" id="merge-btn" class="btn btn-outline-primary btn-sm">Merge</button>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <span class="dash-stat-label me-1">Tick exactly two:</span>
+            <button type="button" id="compare-btn" class="btn dash-btn-blue-outline btn-sm">Compare</button>
+            <button type="button" id="merge-btn" class="btn dash-btn-emerald-outline btn-sm">Merge</button>
         </div>
     </div>
 </div>
 
 <!-- Two portfolios side by side, hidden until Compare is pressed. -->
-<div id="compare-area" class="card shadow-sm mt-4 d-none">
-    <div class="card-body">
-        <h2 class="h5 card-title">Comparison</h2>
+<div id="compare-area" class="card dash-card shadow-sm mt-4 d-none">
+    <div class="card-body p-4">
+        <h2 class="h5 dash-section-title mb-3">Comparison</h2>
         <div class="table-responsive">
-            <table class="table table-sm mb-0">
+            <table class="table table-sm table-hover dash-table mb-0">
                 <thead>
                     <tr>
                         <th></th>
-                        <th class="text-end" id="compare-name-0"></th>
-                        <th class="text-end" id="compare-name-1"></th>
+                        <th class="text-end compare-col-a" id="compare-name-0"></th>
+                        <th class="text-end compare-col-b" id="compare-name-1"></th>
                     </tr>
                 </thead>
                 <!-- app.js adds one row per figure, e.g. "Median corpus". -->
-                <tbody id="compare-body"></tbody>
+                <tbody id="compare-body" class="dash-num"></tbody>
             </table>
         </div>
     </div>
@@ -224,12 +451,18 @@
 
 <!-- One fund row. app.js copies this each time "+ Add fund" is pressed. A <template> is never shown itself. -->
 <template id="fund-row-template">
-    <div class="fund-row input-group input-group-sm mb-2">
-        <select class="form-select fund-select" aria-label="Fund" required></select>
-        <input type="number" class="form-control fund-pct" aria-label="Percentage"
-               min="0.01" max="100" step="any" required>
-        <span class="input-group-text">%</span>
-        <button type="button" class="btn btn-outline-danger remove-fund-btn" aria-label="Remove fund">&times;</button>
+    <div class="fund-row rounded p-2 mb-2">
+        <select class="form-select form-select-sm auth-input fund-select mb-2" aria-label="Fund" required></select>
+        <div class="input-group input-group-sm">
+            <input type="number" class="form-control auth-input dash-num fund-pct" aria-label="Percentage"
+                   min="0.01" max="100" step="any" required>
+            <span class="input-group-text dash-pct-suffix">%</span>
+            <button type="button" class="btn btn-outline-danger remove-fund-btn" aria-label="Remove fund">&times;</button>
+        </div>
     </div>
 </template>
+{% endblock %}
+
+{% block scripts %}
+    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" defer></script>
 {% endblock %}

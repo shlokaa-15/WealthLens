@@ -5,7 +5,8 @@ current_user.id, so a user can only ever reach their own portfolios.
 Percentages arrive as 12.5 (like the database) and become 0.125 for the engine.
 """
 
-from datetime import date
+import math
+from datetime import date, datetime
 from decimal import Decimal
 
 from flask import Blueprint, jsonify, request
@@ -34,14 +35,17 @@ _undo_stacks = {}    # user id -> UndoStack of earlier plans
 _current_plans = {}  # user id -> the plan shown on screen now
 
 
+# Cap fund rows per plan to prevent oversized requests.
+MAX_ALLOCATIONS = 20
+
 # ---------- reading input ----------
 
 def _number(data, key, label):
-    """Return data[key] if it is a number, else raise ValueError with a clear message."""
+    """Return data[key] if it is a finite number, else raise ValueError with a clear message."""
     value = data.get(key)
-    # True is an int in Python, so without the bool check it would count as 1.
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise ValueError(f"{label} must be a number.")
+    # True is an int in Python, and inf/nan break JSON & math, so reject them.
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+        raise ValueError(f"{label} must be a finite number.")
     return value
 
 
@@ -55,6 +59,8 @@ def _read_plan(data, need_name=False):
     rows = data.get("allocations")
     if not isinstance(rows, list) or not rows:
         raise ValueError("Pick at least one fund.")
+    if len(rows) > MAX_ALLOCATIONS:
+        raise ValueError(f"You can pick at most {MAX_ALLOCATIONS} funds.")
     allocations = []
     picked = []
     for row in rows:
@@ -181,12 +187,21 @@ def _result_for_json(result):
 
 
 def _dashboard(portfolio):
-    """Run the simulation and return the result, extra stats and the chart picture."""
+    """Run the simulation and return the result, extra stats and the chart picture/data."""
     result = portfolio.run_simulation(num_paths=NUM_PATHS, seed=SEED)
+    final_corpus = [round(float(value), 2) for value in result["paths"][:, -1]]
+    allocations = [
+        {"name": scheme.name, "percentage": round(float(fraction * 100), 2)}
+        for scheme, fraction in portfolio.allocations
+    ]
     return {
         "result": _result_for_json(result),
         "summary": analytics.summary_stats(result),
         "chart": charts.render_dashboard(result, portfolio.allocations),
+        "chart_data": {
+            "final_corpus": final_corpus,
+            "allocations": allocations,
+        },
     }
 
 
@@ -210,8 +225,9 @@ def _report_text(title, portfolio, result):
     else:
         goal_text = f"month {result['goal_month']} at the expected return"
 
+    safe_title = str(title).replace("\r", " ").replace("\n", " ")[:100]
     lines = [
-        f"WealthLens report: {title}",
+        f"WealthLens report: {safe_title}",
         f"Seed {SEED}, {NUM_PATHS} paths. Illustrative only, not financial advice.",
         "",
         f"Monthly SIP: Rs {portfolio.monthly_sip:,.2f}, step-up {portfolio.step_up * 100:.2f}% a year",
@@ -291,9 +307,13 @@ def portfolios():
     descending = request.args.get("order", "desc") == "desc"
 
     def sort_key(row):
-        """Return the value to sort by. A portfolio with no run yet counts as 0."""
+        """Return the value to sort by, using a matching empty fallback for None."""
         value = row[field]
         if value is None:
+            if field == "name":
+                return ""
+            if field == "created_at":
+                return datetime.min
             return 0
         return value
 

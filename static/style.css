@@ -20,3 +20,940 @@ main {
 #message {
     margin-bottom: 1.5rem;
 }
+
+/* Smooth color transition when switching between light and dark themes. */
+body,
+.card {
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+/* Keep the icon-only theme toggle button square and centered. */
+.theme-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+}
+
+/* Give the white Matplotlib chart image soft rounded corners in dark mode. */
+[data-bs-theme="dark"] #chart {
+    border-radius: 0.5rem;
+}
+
+[data-bs-theme="dark"] .card {
+    border-color: rgba(255, 255, 255, 0.12);
+}
+
+[data-bs-theme="dark"] .fund-row {
+    border-color: rgba(255, 255, 255, 0.15) !important;
+}
+
+/* ---------- Auth page (clean fintech style) ---------- */
+
+body.auth-page {
+    background-image:
+        linear-gradient(180deg, rgba(248, 251, 255, 0.35) 0%, rgba(240, 249, 255, 0.18) 100%),
+        url("auth-bg.jpg");
+    background-size: cover;
+    background-position: center bottom;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+}
+
+[data-bs-theme="dark"] body.auth-page {
+    background-image:
+        linear-gradient(180deg, rgba(11, 17, 32, 0.82) 0%, rgba(11, 17, 32, 0.72) 100%),
+        url("auth-bg.jpg");
+}
+
+:root {
+    --wl-blue: #2563eb;
+    --wl-blue-hover: #1d4ed8;
+    --wl-emerald: #059669;
+    --wl-emerald-hover: #047857;
+    --wl-blue-soft: rgba(37, 99, 235, 0.1);
+    --wl-emerald-soft: rgba(5, 150, 105, 0.1);
+    --wl-surface: #ffffff;
+    --wl-surface-muted: #f1f5f9;
+    --wl-border: #e2e8f0;
+    --wl-text-strong: #0f172a;
+    --wl-text-muted: #475569;
+    --wl-text-subtle: #64748b;
+    --wl-focus-ring: rgba(37, 99, 235, 0.2);
+}
+
+[data-bs-theme="dark"] {
+    --wl-blue: #3b82f6;
+    --wl-blue-hover: #2563eb;
+    --wl-emerald: #10b981;
+    --wl-emerald-hover: #059669;
+    --wl-blue-soft: rgba(59, 130, 246, 0.16);
+    --wl-emerald-soft: rgba(16, 185, 129, 0.16);
+    --wl-surface: #1e2430;
+    --wl-surface-muted: #141923;
+    --wl-border: rgba(255, 255, 255, 0.12);
+    --wl-text-strong: #f8fafc;
+    --wl-text-muted: #cbd5e1;
+    --wl-text-subtle: #94a3b8;
+    --wl-focus-ring: rgba(59, 130, 246, 0.28);
+}
+
+.auth-shell {
+    max-width: 1020px;
+}
+
+.auth-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    background-color: var(--wl-blue-soft);
+    color: var(--wl-blue);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+.auth-hero-title {
+    font-size: clamp(1.85rem, 3.6vw, 2.65rem);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    color: var(--wl-text-strong);
+}
+
+.auth-accent-text {
+    color: var(--wl-emerald);
+}
+
+.auth-hero-subtitle {
+    font-size: 1.02rem;
+    line-height: 1.6;
+    color: var(--wl-text-muted);
+    max-width: 460px;
+}
+
+.auth-features {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+}
+
+.auth-feature-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.85rem;
+}
+
+.auth-feature-icon {
+    flex-shrink: 0;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.55rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 0.1rem;
+}
+
+.auth-feature-icon-blue {
+    background-color: var(--wl-blue-soft);
+    color: var(--wl-blue);
+}
+
+.auth-feature-icon-emerald {
+    background-color: var(--wl-emerald-soft);
+    color: var(--wl-emerald);
+}
+
+.auth-feature-title {
+    font-size: 0.94rem;
+    font-weight: 600;
+    color: var(--wl-text-strong);
+    line-height: 1.3;
+}
+
+.auth-feature-desc {
+    font-size: 0.85rem;
+    color: var(--wl-text-subtle);
+    line-height: 1.45;
+}
+
+/* Subtle frosted card behind hero text so it stays crisp over the vibrant waves. */
+body.auth-page .auth-hero {
+    padding: 1.75rem;
+    border-radius: 1rem;
+    background-color: rgba(255, 255, 255, 0.68);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+}
+
+[data-bs-theme="dark"] body.auth-page .auth-hero {
+    background-color: rgba(15, 23, 42, 0.6);
+    border-color: rgba(148, 163, 184, 0.16);
+}
+
+.auth-card {
+    background-color: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    border-radius: 1rem;
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.12) !important;
+}
+
+[data-bs-theme="dark"] .auth-card {
+    background-color: rgba(18, 25, 40, 0.86);
+    border-color: rgba(148, 163, 184, 0.18);
+    box-shadow: 0 20px 50px rgba(2, 6, 23, 0.42) !important;
+}
+
+.auth-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    background-color: var(--wl-surface-muted);
+    border-radius: 0.65rem;
+    border: 1px solid var(--wl-border);
+}
+
+.auth-tab {
+    border: 0;
+    background: transparent;
+    color: var(--wl-text-subtle);
+    font-size: 0.9rem;
+    font-weight: 600;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.45rem;
+    transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+    cursor: pointer;
+}
+
+.auth-tab:hover {
+    color: var(--wl-text-strong);
+}
+
+.auth-tab.active {
+    background-color: var(--wl-surface);
+    color: var(--wl-text-strong);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+}
+
+.auth-card-heading {
+    color: var(--wl-text-strong);
+    font-weight: 700;
+    letter-spacing: -0.015em;
+}
+
+.auth-card-subheading {
+    font-size: 0.88rem;
+    color: var(--wl-text-subtle);
+}
+
+.auth-label {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--wl-text-muted);
+    margin-bottom: 0.35rem;
+}
+
+.auth-input {
+    border-radius: 0.55rem;
+    border-color: var(--wl-border);
+    padding: 0.6rem 0.8rem;
+    font-size: 0.94rem;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.auth-input:focus {
+    border-color: var(--wl-blue);
+    box-shadow: 0 0 0 0.2rem var(--wl-focus-ring);
+}
+
+.auth-help {
+    font-size: 0.78rem;
+    color: var(--wl-text-subtle);
+}
+
+.password-field {
+    position: relative;
+}
+
+.password-input {
+    padding-right: 2.6rem;
+}
+
+.password-toggle-btn {
+    position: absolute;
+    top: 50%;
+    right: 0.35rem;
+    transform: translateY(-50%);
+    width: 2rem;
+    height: 2rem;
+    border: 0;
+    background: transparent;
+    color: var(--wl-text-subtle);
+    border-radius: 0.45rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.password-toggle-btn:hover {
+    color: var(--wl-text-strong);
+    background-color: var(--wl-surface-muted);
+}
+
+.password-toggle-btn:focus-visible {
+    outline: 2px solid var(--wl-blue);
+    outline-offset: 1px;
+}
+
+.auth-btn-primary {
+    background-color: var(--wl-blue);
+    border-color: var(--wl-blue);
+    color: #ffffff;
+    font-weight: 600;
+    padding: 0.62rem 1rem;
+    border-radius: 0.55rem;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.auth-btn-primary:hover,
+.auth-btn-primary:focus-visible {
+    background-color: var(--wl-blue-hover);
+    border-color: var(--wl-blue-hover);
+    color: #ffffff;
+}
+
+.auth-btn-emerald {
+    background-color: var(--wl-emerald);
+    border-color: var(--wl-emerald);
+    color: #ffffff;
+    font-weight: 600;
+    padding: 0.62rem 1rem;
+    border-radius: 0.55rem;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.auth-btn-emerald:hover,
+.auth-btn-emerald:focus-visible {
+    background-color: var(--wl-emerald-hover);
+    border-color: var(--wl-emerald-hover);
+    color: #ffffff;
+}
+
+.auth-switch-hint {
+    font-size: 0.85rem;
+    color: var(--wl-text-subtle);
+}
+
+.auth-switch-link {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    margin-left: 0.2rem;
+    color: var(--wl-blue);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.auth-switch-link:hover {
+    text-decoration: underline;
+}
+
+/* ---------- Dashboard (clean fintech style) ---------- */
+
+body.dash-page {
+    background-color: #f6f9fc;
+    background-image:
+        radial-gradient(circle at 0% 0%, rgba(37, 99, 235, 0.08) 0%, transparent 42%),
+        radial-gradient(circle at 100% 10%, rgba(5, 150, 105, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 100% 100%, rgba(37, 99, 235, 0.05) 0%, transparent 45%),
+        radial-gradient(rgba(15, 23, 42, 0.045) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 100% 100%, 24px 24px;
+    background-attachment: fixed;
+}
+
+[data-bs-theme="dark"] body.dash-page {
+    background-color: #0b1220;
+    background-image:
+        radial-gradient(circle at 0% 0%, rgba(59, 130, 246, 0.14) 0%, transparent 42%),
+        radial-gradient(circle at 100% 10%, rgba(16, 185, 129, 0.12) 0%, transparent 40%),
+        radial-gradient(circle at 100% 100%, rgba(59, 130, 246, 0.08) 0%, transparent 45%),
+        radial-gradient(rgba(148, 163, 184, 0.07) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 100% 100%, 24px 24px;
+    background-attachment: fixed;
+}
+
+.dash-eyebrow {
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--wl-blue);
+}
+
+.dash-title {
+    color: var(--wl-text-strong);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.dash-subtitle {
+    color: var(--wl-text-subtle);
+    font-size: 0.94rem;
+}
+
+.dash-card {
+    background-color: var(--wl-surface);
+    border: 1px solid var(--wl-border);
+    border-radius: 0.95rem;
+}
+
+.dash-section-title {
+    color: var(--wl-text-strong);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.dash-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    background-color: var(--wl-blue-soft);
+    color: var(--wl-blue);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+.dash-num {
+    font-variant-numeric: tabular-nums;
+}
+
+.dash-divider {
+    height: 1px;
+    background-color: var(--wl-border);
+}
+
+.dash-total-pill {
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    background-color: var(--wl-surface-muted);
+    border: 1px solid var(--wl-border);
+    color: var(--wl-text-muted);
+}
+
+.fund-row {
+    background-color: var(--wl-surface-muted);
+    border: 1px solid var(--wl-border);
+    border-radius: 0.65rem;
+}
+
+.dash-pct-suffix {
+    background-color: var(--wl-surface);
+    border-color: var(--wl-border);
+    color: var(--wl-text-subtle);
+    font-weight: 600;
+}
+
+.dash-btn-subtle {
+    background-color: var(--wl-surface-muted);
+    border: 1px solid var(--wl-border);
+    color: var(--wl-text-muted);
+    font-weight: 600;
+    border-radius: 0.55rem;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.dash-btn-subtle:hover {
+    color: var(--wl-text-strong);
+    border-color: var(--wl-text-subtle);
+}
+
+.dash-btn-blue-outline {
+    background-color: transparent;
+    border: 1px solid var(--wl-blue);
+    color: var(--wl-blue);
+    font-weight: 600;
+    border-radius: 0.55rem;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.dash-btn-blue-outline:hover {
+    background-color: var(--wl-blue);
+    color: #ffffff;
+}
+
+.dash-btn-emerald-outline {
+    background-color: transparent;
+    border: 1px solid var(--wl-emerald);
+    color: var(--wl-emerald);
+    font-weight: 600;
+    border-radius: 0.55rem;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.dash-btn-emerald-outline:hover {
+    background-color: var(--wl-emerald);
+    color: #ffffff;
+}
+
+.dash-empty-card {
+    min-height: 360px;
+}
+
+.dash-empty-icon {
+    width: 4.5rem;
+    height: 4.5rem;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--wl-blue-soft), var(--wl-emerald-soft));
+    color: var(--wl-blue);
+    border: 1px solid var(--wl-border);
+}
+
+.dash-preview-chip {
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    background-color: var(--wl-surface-muted);
+    border: 1px solid var(--wl-border);
+    color: var(--wl-text-muted);
+}
+
+/* KPI result cards */
+.kpi-card {
+    border-top-width: 3px;
+}
+
+.kpi-blue {
+    border-top-color: var(--wl-blue);
+}
+
+.kpi-emerald {
+    border-top-color: var(--wl-emerald);
+}
+
+.kpi-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--wl-text-subtle);
+}
+
+.kpi-icon {
+    width: 1.65rem;
+    height: 1.65rem;
+    border-radius: 0.45rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.kpi-icon-blue {
+    background-color: var(--wl-blue-soft);
+    color: var(--wl-blue);
+}
+
+.kpi-icon-emerald {
+    background-color: var(--wl-emerald-soft);
+    color: var(--wl-emerald);
+}
+
+.kpi-value {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--wl-text-strong);
+    letter-spacing: -0.015em;
+}
+
+.kpi-value-sm {
+    font-size: 0.98rem;
+}
+
+/* Summary stats strip */
+.dash-stats-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 1rem;
+}
+
+.dash-stat-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+.dash-stat-label {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--wl-text-subtle);
+}
+
+.dash-stat-item strong {
+    font-size: 0.95rem;
+    color: var(--wl-text-strong);
+}
+
+/* Tables & controls */
+.dash-select {
+    padding: 0.35rem 2rem 0.35rem 0.7rem;
+    font-size: 0.84rem;
+}
+
+.dash-table thead th {
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--wl-text-subtle);
+    border-bottom: 1px solid var(--wl-border);
+    padding-top: 0.6rem;
+    padding-bottom: 0.6rem;
+}
+
+.dash-table tbody td,
+.dash-table tbody th {
+    border-color: var(--wl-border);
+    padding-top: 0.55rem;
+    padding-bottom: 0.55rem;
+    color: var(--wl-text-strong);
+    font-size: 0.88rem;
+}
+
+.compare-col-a {
+    color: var(--wl-blue) !important;
+}
+
+.compare-col-b {
+    color: var(--wl-emerald) !important;
+}
+
+/* ---------- Adaptive navbar & footer ---------- */
+
+.wl-navbar {
+    background-color: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--wl-border);
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+[data-bs-theme="dark"] .wl-navbar {
+    background-color: rgba(15, 23, 42, 0.85);
+}
+
+.wl-brand {
+    font-weight: 700;
+    font-size: 1.1rem;
+    letter-spacing: -0.015em;
+    color: var(--wl-text-strong);
+}
+
+.wl-brand-mark {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.55rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    background: linear-gradient(135deg, var(--wl-blue), var(--wl-emerald));
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+}
+
+.wl-nav-icon-btn {
+    border-radius: 0.55rem;
+    border: 1px solid var(--wl-border);
+    background-color: var(--wl-surface-muted);
+    color: var(--wl-text-muted);
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.wl-nav-icon-btn:hover,
+.wl-nav-icon-btn:focus-visible {
+    color: var(--wl-text-strong);
+    border-color: var(--wl-text-subtle);
+    background-color: var(--wl-surface);
+}
+
+.wl-user-pill {
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+    background-color: var(--wl-blue-soft);
+    color: var(--wl-blue);
+}
+
+.wl-logout-btn {
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 0.32rem 0.75rem;
+    border-radius: 0.55rem;
+    border: 1px solid var(--wl-border);
+    background-color: transparent;
+    color: var(--wl-text-muted);
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.wl-logout-btn:hover {
+    color: #dc2626;
+    border-color: rgba(220, 38, 38, 0.45);
+    background-color: rgba(220, 38, 38, 0.08);
+}
+
+.wl-footer {
+    background-color: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-top: 1px solid var(--wl-border);
+    font-size: 0.82rem;
+}
+
+[data-bs-theme="dark"] .wl-footer {
+    background-color: rgba(15, 23, 42, 0.72);
+}
+
+.wl-footer-brand {
+    font-weight: 700;
+    color: var(--wl-text-strong);
+    letter-spacing: -0.01em;
+}
+
+.wl-footer-note {
+    color: var(--wl-text-subtle);
+}
+
+/* ---------- Password strength meter ---------- */
+
+.pw-strength {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+}
+
+.pw-strength-bars {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.3rem;
+}
+
+.pw-strength-bar {
+    height: 4px;
+    border-radius: 999px;
+    background-color: var(--wl-border);
+    transition: background-color 0.2s ease;
+}
+
+.pw-strength-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    min-width: 2.75rem;
+    text-align: right;
+    color: var(--wl-text-subtle);
+}
+
+.pw-strength.is-weak .pw-strength-bar:nth-child(1) {
+    background-color: #ef4444;
+}
+.pw-strength.is-weak .pw-strength-label {
+    color: #ef4444;
+}
+
+.pw-strength.is-fair .pw-strength-bar:nth-child(1),
+.pw-strength.is-fair .pw-strength-bar:nth-child(2) {
+    background-color: #f59e0b;
+}
+.pw-strength.is-fair .pw-strength-label {
+    color: #d97706;
+}
+[data-bs-theme="dark"] .pw-strength.is-fair .pw-strength-label {
+    color: #fbbf24;
+}
+
+.pw-strength.is-strong .pw-strength-bar {
+    background-color: var(--wl-emerald);
+}
+.pw-strength.is-strong .pw-strength-label {
+    color: var(--wl-emerald);
+}
+
+/* ---------- Quick SIP preset pills ---------- */
+
+.dash-preset-btn {
+    border-radius: 999px;
+    border: 1px solid var(--wl-border);
+    background-color: var(--wl-surface-muted);
+    color: var(--wl-text-muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.28rem 0.78rem;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.dash-preset-btn:hover {
+    color: var(--wl-blue);
+    border-color: var(--wl-blue);
+    background-color: var(--wl-blue-soft);
+}
+
+.dash-preset-btn.active {
+    color: #ffffff;
+    border-color: var(--wl-blue);
+    background-color: var(--wl-blue);
+}
+
+/* ---------- Smooth reveal for simulation results ---------- */
+
+@keyframes wlFadeSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.results-reveal {
+    animation: wlFadeSlideIn 0.35s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .results-reveal {
+        animation: none;
+    }
+}
+
+/* ---------- Pure-CSS hover tooltips (? icons) ---------- */
+
+.wl-tip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1rem;
+    height: 1rem;
+    margin-left: 0.25rem;
+    border-radius: 999px;
+    font-size: 0.66rem;
+    font-weight: 700;
+    line-height: 1;
+    vertical-align: middle;
+    color: var(--wl-text-subtle);
+    background-color: var(--wl-surface-muted);
+    border: 1px solid var(--wl-border);
+    cursor: help;
+    transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.wl-tip:hover,
+.wl-tip:focus-visible {
+    color: var(--wl-blue);
+    border-color: var(--wl-blue);
+    background-color: var(--wl-blue-soft);
+    outline: none;
+    z-index: 30;
+}
+
+.wl-tip::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%) translateY(4px);
+    width: max-content;
+    max-width: 240px;
+    padding: 0.45rem 0.65rem;
+    border-radius: 0.5rem;
+    background-color: #0f172a;
+    color: #f8fafc;
+    font-size: 0.74rem;
+    font-weight: 500;
+    line-height: 1.4;
+    text-align: left;
+    white-space: normal;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease, transform 0.15s ease;
+    z-index: 40;
+}
+
+.wl-tip::before {
+    content: "";
+    position: absolute;
+    bottom: calc(100% + 3px);
+    left: 50%;
+    transform: translateX(-50%);
+    border: 5px solid transparent;
+    border-top-color: #0f172a;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease;
+    z-index: 40;
+}
+
+[data-bs-theme="dark"] .wl-tip::after {
+    background-color: #1e293b;
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    color: #f8fafc;
+}
+
+[data-bs-theme="dark"] .wl-tip::before {
+    border-top-color: #1e293b;
+}
+
+/* Keep edge tooltips inside their cards/viewport. */
+.wl-tip.wl-tip-start::after {
+    left: -6px;
+    transform: translateX(0) translateY(4px);
+}
+
+.wl-tip.wl-tip-end::after {
+    left: auto;
+    right: -6px;
+    transform: translateX(0) translateY(4px);
+}
+
+.wl-tip:hover::after,
+.wl-tip:focus-visible::after {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+.wl-tip.wl-tip-start:hover::after,
+.wl-tip.wl-tip-start:focus-visible::after,
+.wl-tip.wl-tip-end:hover::after,
+.wl-tip.wl-tip-end:focus-visible::after {
+    transform: translateX(0) translateY(0);
+}
+
+.wl-tip:hover::before,
+.wl-tip:focus-visible::before {
+    opacity: 1;
+}
+
+/* ---------- Interactive Plotly chart containers ---------- */
+
+.wl-plotly-chart {
+    width: 100%;
+    height: 280px;
+}

@@ -2,57 +2,191 @@
 
 {% block title %}Log in · WealthLens{% endblock %}
 
-{% block content %}
-<div class="row justify-content-center g-4">
-    <!-- Log in. No action or method: app.js catches the submit and sends JSON. -->
-    <div class="col-md-5">
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <h2 class="h4 card-title mb-3">Log in</h2>
-                <form id="login-form">
-                    <div class="mb-3">
-                        <label for="login-username" class="form-label">Username</label>
-                        <input type="text" id="login-username" name="username" class="form-control"
-                               autocomplete="username" required>
-                    </div>
-                    <div class="mb-3">
-                        <label for="login-password" class="form-label">Password</label>
-                        <input type="password" id="login-password" name="password" class="form-control"
-                               autocomplete="current-password" required>
-                    </div>
-                    <button type="submit" class="btn btn-primary w-100">Log in</button>
-                </form>
-            </div>
-        </div>
-    </div>
+{% block body_class %}auth-page{% endblock %}
 
-    <!-- Register. The limits below copy the server's rules in routes/auth.py. -->
-    <div class="col-md-5">
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <h2 class="h4 card-title mb-3">Register</h2>
-                <form id="register-form">
-                    <div class="mb-3">
-                        <label for="register-username" class="form-label">Username</label>
-                        <input type="text" id="register-username" name="username" class="form-control"
-                               pattern="[A-Za-z0-9_]{3,30}" maxlength="30" autocomplete="username" required>
-                        <div class="form-text">3 to 30 letters, digits or _.</div>
+{% block content %}
+<section class="auth-shell mx-auto my-3 my-md-5">
+    <div class="row g-4 g-lg-5 align-items-center justify-content-center">
+        <!-- Brand / Value Proposition Panel -->
+        <div class="col-12 col-lg-6 auth-hero">
+            <div class="auth-badge mb-3">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor"
+                     viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="M0 0h1v15h15v1H0zm14.817 3.113a.5.5 0 0 1 .07.704l-4.5 5.5a.5.5 0 0 1-.74.037L7.06 6.767l-3.656 5.027a.5.5 0 0 1-.808-.588l4-5.5a.5.5 0 0 1 .758-.06l2.609 2.61 4.15-5.073a.5.5 0 0 1 .704-.07"/>
+                </svg>
+                <span>SIP &amp; Goal Simulator</span>
+            </div>
+
+            <h1 class="auth-hero-title mb-3">
+                Plan your wealth with <span class="auth-accent-text">clarity.</span>
+            </h1>
+
+            <p class="auth-hero-subtitle mb-4">
+                Model monthly SIPs, annual step-ups, and mutual fund mixes to see your
+                expected corpus and inflation-adjusted goal progress.
+            </p>
+
+            <ul class="list-unstyled auth-features mb-0">
+                <li class="auth-feature-item">
+                    <span class="auth-feature-icon auth-feature-icon-blue" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M4 11H2v3h2zm5-4H7v7h2zm5-5v12h-2V2zm-2-1a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zM6 7a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1zm-5 4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1z"/>
+                        </svg>
+                    </span>
+                    <div>
+                        <div class="auth-feature-title">Probabilistic projections</div>
+                        <div class="auth-feature-desc">Explore median, 10th, and 90th percentile outcomes.</div>
                     </div>
-                    <div class="mb-3">
-                        <label for="register-email" class="form-label">Email</label>
-                        <input type="email" id="register-email" name="email" class="form-control"
-                               maxlength="255" autocomplete="email" required>
+                </li>
+                <li class="auth-feature-item">
+                    <span class="auth-feature-icon auth-feature-icon-emerald" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/>
+                            <path d="m10.97 4.97-.02.022-3.473 4.425-2.093-2.094a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-1.071-1.05"/>
+                        </svg>
+                    </span>
+                    <div>
+                        <div class="auth-feature-title">Goal &amp; inflation tracking</div>
+                        <div class="auth-feature-desc">See today's money value and chance of hitting your target.</div>
                     </div>
-                    <div class="mb-3">
-                        <label for="register-password" class="form-label">Password</label>
-                        <input type="password" id="register-password" name="password" class="form-control"
-                               minlength="8" maxlength="128" autocomplete="new-password" required>
-                        <div class="form-text">8 to 128 characters.</div>
+                </li>
+                <li class="auth-feature-item">
+                    <span class="auth-feature-icon auth-feature-icon-blue" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M1 2.5A1.5 1.5 0 0 1 2.5 1h3A1.5 1.5 0 0 1 7 2.5v3A1.5 1.5 0 0 1 5.5 7h-3A1.5 1.5 0 0 1 1 5.5zm8 0A1.5 1.5 0 0 1 10.5 1h3A1.5 1.5 0 0 1 15 2.5v3A1.5 1.5 0 0 1 13.5 7h-3A1.5 1.5 0 0 1 9 5.5zm-8 8A1.5 1.5 0 0 1 2.5 9h3A1.5 1.5 0 0 1 7 10.5v3A1.5 1.5 0 0 1 5.5 15h-3A1.5 1.5 0 0 1 1 13.5zm8 0A1.5 1.5 0 0 1 10.5 9h3a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 13.5z"/>
+                        </svg>
+                    </span>
+                    <div>
+                        <div class="auth-feature-title">Save, compare &amp; merge</div>
+                        <div class="auth-feature-desc">Test multiple strategies side by side in one workspace.</div>
                     </div>
-                    <button type="submit" class="btn btn-success w-100">Create account</button>
-                </form>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Single Auth Card with Log in / Register Tabs -->
+        <div class="col-12 col-sm-10 col-md-8 col-lg-5">
+            <div class="card auth-card shadow-sm">
+                <div class="card-body p-4 p-sm-4">
+                    <div class="auth-tabs mb-4" role="tablist" aria-label="Authentication options">
+                        <button type="button" id="tab-login-btn" class="auth-tab active"
+                                role="tab" aria-selected="true" aria-controls="panel-login"
+                                data-auth-tab="login">
+                            Log in
+                        </button>
+                        <button type="button" id="tab-register-btn" class="auth-tab"
+                                role="tab" aria-selected="false" aria-controls="panel-register"
+                                data-auth-tab="register">
+                            Register
+                        </button>
+                    </div>
+
+                    <!-- Log in panel. No action or method: app.js catches the submit and sends JSON. -->
+                    <div id="panel-login" role="tabpanel" aria-labelledby="tab-login-btn">
+                        <h2 class="h5 auth-card-heading mb-1">Welcome back</h2>
+                        <p class="auth-card-subheading mb-4">Sign in to access your saved portfolios and simulations.</p>
+
+                        <form id="login-form">
+                            <div class="mb-3">
+                                <label for="login-username" class="form-label auth-label">Username</label>
+                                <input type="text" id="login-username" name="username" class="form-control auth-input"
+                                       placeholder="Enter your username" autocomplete="username" required>
+                            </div>
+                            <div class="mb-4">
+                                <label for="login-password" class="form-label auth-label">Password</label>
+                                <div class="password-field">
+                                    <input type="password" id="login-password" name="password"
+                                           class="form-control auth-input password-input"
+                                           placeholder="Enter your password" autocomplete="current-password" required>
+                                    <button type="button" class="password-toggle-btn"
+                                            data-toggle-password="login-password"
+                                            aria-label="Show password" title="Show password">
+                                        <svg class="icon-eye" xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                                             fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                                            <path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8M1.173 8a13 13 0 0 1 1.66-2.043C4.12 4.668 5.88 3.5 8 3.5s3.879 1.168 5.168 2.457A13 13 0 0 1 14.828 8q-.086.13-.195.288c-.335.48-.83 1.12-1.465 1.755C11.879 11.332 10.119 12.5 8 12.5s-3.879-1.168-5.168-2.457A13 13 0 0 1 1.172 8z"/>
+                                            <path d="M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M4.5 8a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0"/>
+                                        </svg>
+                                        <svg class="icon-eye-slash d-none" xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                                             fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                                            <path d="M13.359 11.238C15.06 9.72 16 8 16 8s-3-5.5-8-5.5a7 7 0 0 0-2.79.588l.77.771A6 6 0 0 1 8 3.5c2.12 0 3.879 1.168 5.168 2.457A13 13 0 0 1 14.828 8q-.086.13-.195.288c-.335.48-.83 1.12-1.465 1.755q-.247.248-.517.486z"/>
+                                            <path d="M11.297 9.176a3.5 3.5 0 0 0-4.474-4.474l.823.823a2.5 2.5 0 0 1 2.829 2.829zm-2.943 1.299.822.822a3.5 3.5 0 0 1-4.474-4.474l.823.823a2.5 2.5 0 0 0 2.829 2.829"/>
+                                            <path d="M3.35 5.47q-.27.24-.518.487A13 13 0 0 0 1.172 8l.195.288c.335.48.83 1.12 1.465 1.755C4.121 11.332 5.881 12.5 8 12.5c.716 0 1.39-.133 2.02-.36l.77.772A7 7 0 0 1 8 13.5C3 13.5 0 8 0 8s.939-1.721 2.641-3.238l.708.709zm10.296 8.884-12-12 .708-.708 12 12z"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn auth-btn-primary w-100">Log in</button>
+                        </form>
+
+                        <p class="auth-switch-hint text-center mb-0 mt-3">
+                            New to WealthLens?
+                            <button type="button" class="auth-switch-link" data-auth-tab="register">Create an account</button>
+                        </p>
+                    </div>
+
+                    <!-- Register panel. The limits below copy the server's rules in routes/auth.py. -->
+                    <div id="panel-register" class="d-none" role="tabpanel" aria-labelledby="tab-register-btn">
+                        <h2 class="h5 auth-card-heading mb-1">Create your account</h2>
+                        <p class="auth-card-subheading mb-4">Start simulating SIP goals and saving your plans.</p>
+
+                        <form id="register-form">
+                            <div class="mb-3">
+                                <label for="register-username" class="form-label auth-label">Username</label>
+                                <input type="text" id="register-username" name="username" class="form-control auth-input"
+                                       placeholder="e.g. aarav_01"
+                                       pattern="[A-Za-z0-9_]{3,30}" maxlength="30" autocomplete="username" required>
+                                <div class="form-text auth-help">3 to 30 letters, digits, or underscores (_).</div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="register-email" class="form-label auth-label">Email</label>
+                                <input type="email" id="register-email" name="email" class="form-control auth-input"
+                                       placeholder="you@example.com"
+                                       maxlength="255" autocomplete="email" required>
+                            </div>
+                            <div class="mb-4">
+                                <label for="register-password" class="form-label auth-label">Password</label>
+                                <div class="password-field">
+                                    <input type="password" id="register-password" name="password"
+                                           class="form-control auth-input password-input"
+                                           placeholder="At least 8 characters"
+                                           minlength="8" maxlength="128" autocomplete="new-password" required>
+                                    <button type="button" class="password-toggle-btn"
+                                            data-toggle-password="register-password"
+                                            aria-label="Show password" title="Show password">
+                                        <svg class="icon-eye" xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                                             fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                                            <path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8M1.173 8a13 13 0 0 1 1.66-2.043C4.12 4.668 5.88 3.5 8 3.5s3.879 1.168 5.168 2.457A13 13 0 0 1 14.828 8q-.086.13-.195.288c-.335.48-.83 1.12-1.465 1.755C11.879 11.332 10.119 12.5 8 12.5s-3.879-1.168-5.168-2.457A13 13 0 0 1 1.172 8z"/>
+                                            <path d="M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M4.5 8a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0"/>
+                                        </svg>
+                                        <svg class="icon-eye-slash d-none" xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                                             fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                                            <path d="M13.359 11.238C15.06 9.72 16 8 16 8s-3-5.5-8-5.5a7 7 0 0 0-2.79.588l.77.771A6 6 0 0 1 8 3.5c2.12 0 3.879 1.168 5.168 2.457A13 13 0 0 1 14.828 8q-.086.13-.195.288c-.335.48-.83 1.12-1.465 1.755q-.247.248-.517.486z"/>
+                                            <path d="M11.297 9.176a3.5 3.5 0 0 0-4.474-4.474l.823.823a2.5 2.5 0 0 1 2.829 2.829zm-2.943 1.299.822.822a3.5 3.5 0 0 1-4.474-4.474l.823.823a2.5 2.5 0 0 0 2.829 2.829"/>
+                                            <path d="M3.35 5.47q-.27.24-.518.487A13 13 0 0 0 1.172 8l.195.288c.335.48.83 1.12 1.465 1.755C4.121 11.332 5.881 12.5 8 12.5c.716 0 1.39-.133 2.02-.36l.77.772A7 7 0 0 1 8 13.5C3 13.5 0 8 0 8s.939-1.721 2.641-3.238l.708.709zm10.296 8.884-12-12 .708-.708 12 12z"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                                <div class="form-text auth-help">8 to 128 characters.</div>
+                                <div id="password-strength" class="pw-strength mt-2 d-none" aria-live="polite">
+                                    <div class="pw-strength-bars" aria-hidden="true">
+                                        <span class="pw-strength-bar"></span>
+                                        <span class="pw-strength-bar"></span>
+                                        <span class="pw-strength-bar"></span>
+                                    </div>
+                                    <span id="password-strength-label" class="pw-strength-label">Weak</span>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn auth-btn-emerald w-100">Create account</button>
+                        </form>
+
+                        <p class="auth-switch-hint text-center mb-0 mt-3">
+                            Already have an account?
+                            <button type="button" class="auth-switch-link" data-auth-tab="login">Log in</button>
+                        </p>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
-</div>
+</section>
 {% endblock %}

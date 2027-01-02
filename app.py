@@ -1,5 +1,8 @@
 """WealthLens web app: builds the Flask app, sets up logins and starts the server."""
 
+from datetime import timedelta
+import os
+
 from flask import Flask, jsonify, redirect, render_template, request, url_for
 from flask_login import LoginManager, login_required
 
@@ -17,9 +20,41 @@ def create_app():
     app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
     # JavaScript in the page cannot read the login cookie.
     app.config["SESSION_COOKIE_HTTPONLY"] = True
+    # Only send cookies over HTTPS when COOKIE_SECURE=true in production.
+    app.config["SESSION_COOKIE_SECURE"] = (
+        os.environ.get("COOKIE_SECURE", "false").strip().lower() == "true"
+    )
+    # Expire idle login sessions after 2 hours.
+    app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(hours=2)
+    # Cap request bodies at 64 KB to prevent oversized payload DoS.
+    app.config["MAX_CONTENT_LENGTH"] = 64 * 1024
 
     login_manager = LoginManager()
     login_manager.init_app(app)
+
+    @app.after_request
+    def add_security_headers(response):
+        """Attach defensive HTTP security headers to every response."""
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Referrer-Policy"] = "no-referrer"
+        response.headers["Permissions-Policy"] = "geolocation=(), microphone=(), camera=()"
+        response.headers["Content-Security-Policy"] = (
+            "default-src 'self'; "
+            "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
+            "script-src 'self' https://cdn.plot.ly; "
+            "img-src 'self' data: blob:; "
+            "font-src 'self' https://cdn.jsdelivr.net; "
+            "frame-ancestors 'none'; "
+            "base-uri 'self'; "
+            "form-action 'self'"
+        )
+        return response
+
+    @app.errorhandler(413)
+    def payload_too_large(_error):
+        """Return a clean JSON error when a request exceeds MAX_CONTENT_LENGTH."""
+        return jsonify(error="Request is too large."), 413
 
     @login_manager.user_loader
     def load_user(user_id):
