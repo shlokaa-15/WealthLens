@@ -2,13 +2,19 @@
 
 
 class UndoStack:
-    """Last in, first out: the newest state is the first one undone."""
+    """Last in, first out: the newest state is the first one undone.
 
-    def __init__(self):
+    Capped at max_size so repeated actions cannot grow server memory without limit.
+    """
+
+    def __init__(self, max_size=20):
         self._states = []
+        self._max_size = max_size
 
     def push(self, state):
-        """Put a state on top of the stack. O(1)."""
+        """Put a state on top of the stack, dropping the oldest if full. O(1) typical."""
+        if len(self._states) >= self._max_size:
+            self._states.pop(0)
         self._states.append(state)
 
     def pop(self):

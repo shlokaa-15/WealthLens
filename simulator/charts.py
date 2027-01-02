@@ -2,6 +2,7 @@
 
 import base64
 from io import BytesIO
+import textwrap
 
 import matplotlib
 
@@ -85,7 +86,8 @@ def _draw_final_corpus(ax, result):
 
 def _draw_allocation(ax, allocations):
     """One bar per fund, showing its share of the SIP."""
-    names = [scheme.name for scheme, _ in allocations]
+    # Wrap long fund names onto two lines so they never crowd the neighbour chart.
+    names = [textwrap.fill(scheme.name, width=16) for scheme, _ in allocations]
     percentages = [fraction * 100 for _, fraction in allocations]
     bars = ax.barh(names, percentages, height=0.5, color=NOMINAL_COLOR)
     ax.bar_label(bars, fmt="%.1f%%", padding=4)
@@ -99,6 +101,7 @@ def _draw_allocation(ax, allocations):
 def render_dashboard(result, allocations):
     """Draw the 2x2 figure and return it as a Base64 PNG string."""
     fig, axes = plt.subplots(2, 2, figsize=(12, 8), layout="constrained")
+    fig.get_layout_engine().set(w_pad=0.35, h_pad=0.25, wspace=0.12, hspace=0.12)
     try:
         _draw_growth(axes[0, 0], result["yearly"])
         _draw_inflation(axes[0, 1], result["yearly"])

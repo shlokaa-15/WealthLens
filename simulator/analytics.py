@@ -23,6 +23,16 @@ def summary_stats(result):
     }
 
 
+def _safe_csv_cell(value):
+    """Prefix text cells that start with spreadsheet formula characters."""
+    if isinstance(value, str) and value[:1] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + value
+    return value
+
+
 def to_csv(df):
-    """Return the table as CSV text, rounded to 2 decimals."""
-    return df.round(2).to_csv(index=False)
+    """Return the table as CSV text, rounded to 2 decimals and formula-safe."""
+    safe_df = df.round(2).copy()
+    for col in safe_df.select_dtypes(include=["object", "string"]).columns:
+        safe_df[col] = safe_df[col].map(_safe_csv_cell)
+    return safe_df.to_csv(index=False)

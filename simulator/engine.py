@@ -5,6 +5,7 @@ web forms use 12.50, so the Flask/database layer must convert each percentage
 with float(value) / 100 before calling the engine.
 """
 
+import math
 from abc import ABC, abstractmethod
 
 import numpy as np
@@ -26,8 +27,12 @@ MIN_INFLATION, MAX_INFLATION = 0.03, 0.12
 
 
 def _is_number(value):
-    """Return True for an int or float, so text such as "10000" is refused."""
-    return isinstance(value, (int, float))
+    """Return True for a finite int or float (rejecting bool, nan, inf, and text)."""
+    return (
+        not isinstance(value, bool)
+        and isinstance(value, (int, float))
+        and math.isfinite(value)
+    )
 
 
 def _check_range(name, value, low, high):
@@ -88,12 +93,17 @@ class Portfolio:
         _check_range("Target goal", target_goal, MIN_GOAL, MAX_GOAL)
         _check_range("Inflation", inflation, MIN_INFLATION, MAX_INFLATION)
 
-        if (not isinstance(horizon_years, int)
+        if (isinstance(horizon_years, bool)
+                or not isinstance(horizon_years, int)
                 or not MIN_HORIZON_YEARS <= horizon_years <= MAX_HORIZON_YEARS):
             raise InvalidHorizonError("Horizon must be a whole number from 5 to 25.")
 
         # Shares above 0 that add up to 1 can never be more than 1 each.
-        for _, fraction in allocations:
+        seen_names = set()
+        for scheme, fraction in allocations:
+            if scheme.name in seen_names:
+                raise AllocationMismatchError("Each fund can be picked only once.")
+            seen_names.add(scheme.name)
             if not _is_number(fraction) or not fraction > 0:
                 raise AllocationMismatchError("Each allocation must be above 0%.")
         # Decimals are not exact (0.1 + 0.2 != 0.3), so allow a tiny gap.
